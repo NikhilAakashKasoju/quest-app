@@ -303,7 +303,7 @@ The app must handle 600 people entering a code within the same 2–3 minutes wit
 
 - Collect only what is needed; show a clear notice at sign-up and record consent with a timestamp.
 - Let users see their data on the Profile screen and request deletion; admins can delete an account (check-ins stay as anonymous counts so scores don't change).
-- Personal data is kept for 6 months, then deleted automatically by a scheduled job (admins get a reminder to export first).
+- Personal data is kept while it is in use and erased when it is no longer used. There is no automatic deletion; the organisers decide when.
 
 **Accessibility and devices**
 
@@ -359,7 +359,7 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 | Admin-made reset links | No; password reset is by email only |
 | Deleted events | Stop counting towards scores; past check-ins stay in exports |
 | Event times | Entered and shown in India time (IST) |
-| Data retention | 6 months |
+| Data retention | Kept while in use, erased when no longer used; no scheduled deletion |
 | Hosting | Vercel, free quest-app.vercel.app address for now (if available); custom domain later |
 
 ## Open questions
@@ -375,7 +375,7 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 2. **Accounts:** sign-up, balanced team assignment, team reveal, login, persistent sessions, forgot password.
 3. **Events and points:** admin event creation with code and QR, check-in by code and scan, normalized scores, leaderboard Hexagon, ratings and comments.
 4. **Admin control:** overview tiles, people table, team changes, admin promotion, view-as-team, content editor (Safety, Connect), alerts with realtime and push, exports.
-5. **Hardening:** load test at 600 users, security review, accessibility pass, audit log review, 6-month retention job, real-device testing on iPhone and Android.
+5. **Hardening:** load test at 600 users, security review, accessibility pass, audit log review, real-device testing on iPhone and Android.
 
 ## Acceptance criteria (v1 is done when)
 

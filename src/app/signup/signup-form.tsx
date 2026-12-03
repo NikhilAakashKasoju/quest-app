@@ -42,8 +42,8 @@ export function SignupForm() {
           I agree that Quest App may collect my name, ID, phone, email, team,
           attendance, ratings and comments to run the event and contact me.
           Organisers can see them, except that only the last 4 digits of an
-          Aadhaar number are kept readable. Data is stored in Japan and deleted
-          after 6 months. I can ask for deletion at any time.
+          Aadhaar number are kept readable. Data is stored in Japan and erased
+          when it is no longer used. I can ask for deletion at any time.
           {errors?.consent && (
             <strong className="block">⚠ {errors.consent}</strong>
           )}

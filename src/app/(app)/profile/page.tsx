@@ -1,7 +1,10 @@
 import { eq } from "drizzle-orm";
 import { Suspense } from "react";
 import { logout } from "@/app/actions/auth";
+import { cancelDeletionRequest, requestDeletion } from "@/app/actions/people";
 import { linkClass } from "@/components/button-styles";
+import { ConfirmButton } from "@/components/confirm-button";
+import { PushSettings } from "@/components/push-settings";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { attendanceRecord, getParticipantEvents } from "@/lib/participant-events";
@@ -16,6 +19,7 @@ async function Profile() {
         email: users.email,
         heartfulnessId: users.heartfulnessId,
         aadhaarLast4: users.aadhaarLast4,
+        deletionRequestedAt: users.deletionRequestedAt,
       })
       .from(users)
       .where(eq(users.id, user.id)),
@@ -42,6 +46,24 @@ async function Profile() {
           </div>
         ))}
       </dl>
+      <PushSettings />
+      {details.deletionRequestedAt ? (
+        <form action={cancelDeletionRequest}>
+          <p>You asked for your account to be deleted.</p>
+          <button type="submit" className={`${linkClass} px-2`}>
+            Cancel request
+          </button>
+        </form>
+      ) : (
+        <form action={requestDeletion}>
+          <ConfirmButton
+            className={`${linkClass} px-2`}
+            question="Ask the organisers to delete your account and personal data?"
+          >
+            Request account deletion
+          </ConfirmButton>
+        </form>
+      )}
       <form action={logout}>
         <button type="submit" className={`${linkClass} px-2`}>
           Log out

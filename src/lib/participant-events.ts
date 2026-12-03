@@ -10,7 +10,12 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-export type EventStatus = "upcoming" | "open" | "attended" | "missed";
+export type EventStatus = 
+  | "upcoming"
+  | "open"
+  | "attended"
+  | "missed"
+  | "closed";
 
 /** Events for the user's team, plus any they attended before moving team. */
 export async function getParticipantEvents(userId: string) {

@@ -1,18 +1,31 @@
 import { Suspense } from "react";
+import { RichText } from "@/components/rich-text";
+import { getSafety } from "@/lib/content";
 import { requireUser } from "@/lib/session";
+import { formatDateTime } from "@/lib/time";
+import { SaveOffline } from "./save-offline";
 
-async function Content() {
+async function Safety() {
   await requireUser();
-  return <p className="text-muted">Nothing has been added yet.</p>;
+  const safety = await getSafety();
+  if (!safety) return <p className="text-muted">Nothing has been added yet.</p>;
+  return (
+    <>
+      <RichText doc={safety.doc} />
+      <p className="text-sm text-muted">
+        Last updated {formatDateTime(safety.updatedAt)}
+      </p>
+      <SaveOffline />
+    </>
+  );
 }
 
-/** Admin-written content arrives in Phase 4. */
 export default function SafetyPage() {
   return (
     <>
       <h1 className="font-display text-3xl">Safety &amp; Protocols</h1>
       <Suspense>
-        <Content />
+        <Safety />
       </Suspense>
     </>
   );

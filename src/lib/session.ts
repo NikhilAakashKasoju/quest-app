@@ -119,3 +119,9 @@ export async function requireAdmin() {
   if (user.role === "participant") redirect("/home");
   return user;
 }
+
+export async function requireSuperAdmin() {
+  const user = await requireUser();
+  if (user.role !== "super_admin") redirect("/home");
+  return user;
+}

@@ -43,6 +43,10 @@
   --team-pathfinders-text: #0A7263;
   --team-pathfinders-on: #12141C;
 
+  /* Urgent alerts reuse the crimson, in both modes. */
+  --urgent: #C8102E;
+  --urgent-on: #FFFFFF;
+
   --motion-fast: 200ms;
   --motion-base: 300ms;
   --motion-slow: 400ms;
@@ -103,6 +107,8 @@
   --color-surface: var(--base);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
+  --color-urgent: var(--urgent);
+  --color-urgent-on: var(--urgent-on);
   --color-bold: var(--team-bold);
   --color-bold-tint: var(--team-bold-tint);
   --color-bold-text: var(--team-bold-text);

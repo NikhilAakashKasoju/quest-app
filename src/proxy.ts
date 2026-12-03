@@ -20,6 +20,7 @@ export const config = {
     "/safety",
     "/connect",
     "/profile",
+    "/alerts",
     "/checkin",
     "/rate/:path*",
     "/admin/:path*",

@@ -22,5 +22,12 @@ const time = new Intl.DateTimeFormat("en-IN", {
   minute: "2-digit",
 });
 
-export const formatDateTime = (date: Date) => dayTime.format(date);
+const full = new Intl.DateTimeFormat("en-IN", {
+  timeZone: ZONE,
+  dateStyle: "medium",
+  timeStyle: "medium",
+});
+
+export const formatDateTime = (date: Date, withYear = false) =>
+  (withYear ? full : dayTime).format(date);
 export const formatTime = (date: Date) => time.format(date);

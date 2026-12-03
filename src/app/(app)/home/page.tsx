@@ -3,21 +3,25 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { buttonClass, linkClass } from "@/components/button-styles";
-import { Emblem } from "@/components/emblem";
 import { EventCard } from "@/components/event-card";
+import { InstallPrompt } from "@/components/install-prompt";
 import { HexagonLeaderboard } from "@/components/hexagon-leaderboard";
+import { getUserAlerts } from "@/lib/alerts";
+import { TeamBanner } from "@/components/team-banner";
 import { APP_NAME } from "@/lib/brand";
 import { attendanceRecord, getParticipantEvents } from "@/lib/participant-events";
-import { formatScore, getTeamScores } from "@/lib/scores";
+import { getTeamScores } from "@/lib/scores";
 import { requireUser } from "@/lib/session";
+import { formatDateTime } from "@/lib/time";
 import type { TeamSlug } from "@/lib/teams";
 
 async function Home() {
   const user = await requireUser();
   if (user.team && !user.teamRevealedAt) redirect("/reveal");
-  const [scores, list] = await Promise.all([
+  const [scores, list, [latest]] = await Promise.all([
     getTeamScores(),
     getParticipantEvents(user.id),
+    getUserAlerts(user.id),
   ]);
   const slug = user.team?.slug as TeamSlug | undefined;
   const score = scores.find((s) => s.slug === slug)?.score ?? null;
@@ -27,19 +31,11 @@ async function Home() {
     <>
       <AutoRefresh seconds={30} />
       {slug ? (
-        <header
-          className="flex w-full flex-col items-center rounded-card p-2"
-          style={{
-            background: `var(--team-${slug})`,
-            color: `var(--team-${slug}-on)`,
-          }}
-        >
-          <Emblem team={slug} className="size-8" />
-          <h1 className="font-display text-3xl">{user.team?.name}</h1>
-          <p className="tabular">
-            {score === null ? "No score yet" : `${formatScore(score)} out of 100`}
-          </p>
-        </header>
+        <TeamBanner
+          slug={slug}
+          name={user.team?.name ?? ""}
+          score={score}
+        />
       ) : (
         <header>
           <h1 className="font-display text-3xl">{APP_NAME}</h1>
@@ -63,8 +59,19 @@ async function Home() {
           <EventCard event={next} />
         </section>
       )}
+      {latest && (
+        <section className="w-full">
+          <h2 className="font-display text-xl">Latest alert</h2>
+          <p className="font-semibold">{latest.title}</p>
+          <p className="text-sm break-words">{latest.body}</p>
+          <p className="text-sm text-muted">
+            {formatDateTime(new Date(latest.sentAt))}
+          </p>
+        </section>
+      )}
+      <InstallPrompt />
       {user.role !== "participant" && (
-        <Link href="/admin/events" className={linkClass}>
+        <Link href="/admin" className={linkClass}>
           Admin
         </Link>
       )}

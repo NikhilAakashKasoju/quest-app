@@ -56,6 +56,8 @@ export const users = pgTable(
     /** Set once the team reveal has been seen */
     teamRevealedAt: ts("team_revealed_at"),
     deactivatedAt: ts("deactivated_at"),
+    /** Set when the user asks for their account to be deleted */
+    deletionRequestedAt: ts("deletion_requested_at"),
     createdAt: createdAt(),
     lastActiveAt: ts("last_active_at"),
   },
@@ -242,7 +244,10 @@ export const alertReads = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    /** First shown to the user */
     readAt: ts("read_at").notNull().defaultNow(),
+    /** Banner closed by the user */
+    dismissedAt: ts("dismissed_at"),
   },
   (t) => [
     primaryKey({ columns: [t.alertId, t.userId] }),

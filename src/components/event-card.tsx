@@ -9,11 +9,31 @@ const STATUS: Record<EventStatus, string> = {
   open: "Check-in open now",
   attended: "✓ Attended",
   missed: "Missed",
+  closed: "Closed",
 };
 
-type ParticipantEvent = Awaited<ReturnType<typeof getParticipantEvents>>[number];
+type CardEvent = Pick<
+  Awaited<ReturnType<typeof getParticipantEvents>>[number],
+  | "id"
+  | "title"
+  | "description"
+  | "venue"
+  | "facilitator"
+  | "coverUrl"
+  | "startsAt"
+  | "endsAt"
+  | "canRate"
+  | "ratedAt"
+> & { status: EventStatus };
 
-export function EventCard({ event }: { event: ParticipantEvent }) {
+export function EventCard({
+  event,
+  preview = false,
+}: {
+  event: CardEvent;
+  /** Hides actions, for admins viewing as a team */
+  preview?: boolean;
+}) {
   return (
     <article className="flex w-full flex-col items-center gap-0.5 rounded-card border border-muted p-2">
       {event.coverUrl && (
@@ -40,7 +60,7 @@ export function EventCard({ event }: { event: ParticipantEvent }) {
         </p>
       )}
       <p className="text-sm font-semibold">{STATUS[event.status]}</p>
-      {event.status === "open" && (
+      {event.status === "open" && !preview && (
         <Link href="/checkin" className={linkClass}>
           Check in
         </Link>

@@ -173,7 +173,7 @@ async function EventDetail({ params, searchParams }: Props) {
         <form action={deleteEvent.bind(null, event.id)}>
           <ConfirmButton
             className={linkClass}
-            question="Delete this event? It stops counting, so team scores may change. Its check-ins stay in exports."
+            question="Delete this event? This can't be undone. It stops counting, so team scores may change, and it disappears from people's attendance. Its check-ins stay in exports."
           >
             Delete event
           </ConfirmButton>

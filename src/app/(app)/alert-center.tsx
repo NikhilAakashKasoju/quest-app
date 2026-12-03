@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dismissAlert, markAlertsSeen } from "@/app/actions/alerts";
+import { HexagonMark } from "@/components/hexagon-mark";
+import { APP_NAME } from "@/lib/brand";
 import type { UserAlert } from "@/lib/alerts";
 
-/** The bell, and a banner for each alert until it is dismissed. */
+/** The app name, the bell, and a banner for each alert until it is dismissed. */
 export function AlertCenter() {
   const [alerts, setAlerts] = useState<UserAlert[]>([]);
 
@@ -76,12 +78,16 @@ export function AlertCenter() {
   }
 
   return (
-    <aside aria-label="Alerts" className="mx-auto w-full max-w-md px-2">
-      <div className="flex justify-end">
+    <header className="mx-auto w-full max-w-md px-2">
+      <div className="flex items-center justify-between">
+        <Link href="/home" className="flex min-h-6 items-center gap-1">
+          <HexagonMark className="size-4" />
+          <span className="font-display text-xl">{APP_NAME}</span>
+        </Link>
         <Link
           href="/alerts"
           aria-label={waiting ? `Alerts, ${waiting} open` : "Alerts"}
-          className="tabular flex min-h-6 min-w-6 items-center justify-center gap-0.5"
+          className="tabular -mr-1.5 flex min-h-6 min-w-6 items-center justify-center gap-0.5"
         >
           <svg
             viewBox="0 0 24 24"
@@ -98,7 +104,7 @@ export function AlertCenter() {
           {waiting > 0 && waiting}
         </Link>
       </div>
-      <div className="flex flex-col gap-1">
+      <aside aria-label="Alerts" className="flex flex-col gap-1">
         {open.map((alert) => {
           const urgent = alert.priority === "urgent";
           return (
@@ -122,7 +128,7 @@ export function AlertCenter() {
             </section>
           );
         })}
-      </div>
-    </aside>
+      </aside>
+    </header>
   );
 }

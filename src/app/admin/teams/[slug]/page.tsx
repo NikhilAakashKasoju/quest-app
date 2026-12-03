@@ -12,6 +12,8 @@ import { getTeamScores } from "@/lib/scores";
 import { requireAdmin } from "@/lib/session";
 import { TEAMS } from "@/lib/teams";
 
+export const metadata = { title: "Team view" };
+
 type Props = PageProps<"/admin/teams/[slug]">;
 
 async function TeamView({ params }: Pick<Props, "params">) {

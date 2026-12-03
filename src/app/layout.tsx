@@ -8,7 +8,7 @@ const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: APP_NAME,
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   applicationName: APP_NAME,
   description: "Six teams, one whole.",
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },

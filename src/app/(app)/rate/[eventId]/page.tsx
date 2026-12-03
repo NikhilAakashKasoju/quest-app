@@ -7,6 +7,8 @@ import { ratings } from "@/db/schema";
 import { getParticipantEvents } from "@/lib/participant-events";
 import { requireUser } from "@/lib/session";
 
+export const metadata = { title: "Rate event" };
+
 async function Rate({ params }: Pick<PageProps<"/rate/[eventId]">, "params">) {
   const { eventId } = await params;
   const user = await requireUser();

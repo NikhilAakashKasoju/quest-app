@@ -5,6 +5,8 @@ import { requireUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 import { SaveOffline } from "./save-offline";
 
+export const metadata = { title: "Safety & Protocols" };
+
 async function Safety() {
   await requireUser();
   const safety = await getSafety();

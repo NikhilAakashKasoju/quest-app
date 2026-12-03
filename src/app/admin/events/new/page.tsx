@@ -3,6 +3,8 @@ import { createEvent } from "@/app/actions/events";
 import { requireAdmin } from "@/lib/session";
 import { EventForm } from "../event-form";
 
+export const metadata = { title: "New event" };
+
 async function NewEvent() {
   await requireAdmin();
   return <EventForm action={createEvent} />;

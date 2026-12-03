@@ -45,10 +45,25 @@ export async function endSession() {
   const jar = await cookies();
   const value = jar.get(SESSION_COOKIE)?.value;
   if (value) {
-    await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(value)));
+    await withTimeout(
+      db
+        .delete(sessions)
+        .where(eq(sessions.tokenHash, hashToken(value)))
+        .execute(),
+      10_000,
+    );
   }
   // Set rather than delete: __Host- cookies need Secure on removal too.
   jar.set(SESSION_COOKIE, "", { ...sessionCookieOptions(""), maxAge: 0 });
+}
+
+/** Bookkeeping only, so a slow or failed write never blocks the page. */
+async function recordUse(work: Promise<unknown>) {
+  try {
+    await withTimeout(work, 3000);
+  } catch {
+    console.error("Activity update failed");
+  }
 }
 
 export const getCurrentUser = cache(async () => {
@@ -85,22 +100,28 @@ export const getCurrentUser = cache(async () => {
 
   // Throttled, so ordinary page views stay read-only.
   if (now.getTime() - row.lastUsedAt.getTime() > DAY / 4) {
-    await db
-      .update(sessions)
-      .set({
-        lastUsedAt: now,
-        expiresAt: new Date(now.getTime() + lifetime(value)),
-      })
-      .where(eq(sessions.id, row.sessionId));
+    await recordUse(
+      db
+        .update(sessions)
+        .set({
+          lastUsedAt: now,
+          expiresAt: new Date(now.getTime() + lifetime(value)),
+        })
+        .where(eq(sessions.id, row.sessionId))
+        .execute(),
+    );
   }
   if (
     !row.lastActiveAt ||
     now.getTime() - row.lastActiveAt.getTime() > 60_000
   ) {
-    await db
-      .update(users)
-      .set({ lastActiveAt: now })
-      .where(eq(users.id, row.id));
+    await recordUse(
+      db
+        .update(users)
+        .set({ lastActiveAt: now })
+        .where(eq(users.id, row.id))
+        .execute(),
+    );
   }
 
   const { id, name, role, teamRevealedAt, team } = row;

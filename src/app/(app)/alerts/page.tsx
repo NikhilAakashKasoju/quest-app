@@ -3,6 +3,8 @@ import { getUserAlerts } from "@/lib/alerts";
 import { requireUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 
+export const metadata = { title: "Alerts" };
+
 async function Alerts() {
   const user = await requireUser();
   const list = await getUserAlerts(user.id);

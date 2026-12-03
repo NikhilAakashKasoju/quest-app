@@ -9,6 +9,8 @@ import { formatScore, getTeamScores } from "@/lib/scores";
 import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 
+export const metadata = { title: "Overview" };
+
 async function Overview() {
   await requireAdmin();
   const [totals, scores, activity] = await Promise.all([

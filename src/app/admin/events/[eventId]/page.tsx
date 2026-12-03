@@ -25,6 +25,8 @@ import { requireAdmin } from "@/lib/session";
 import { formatDateTime, formatTime } from "@/lib/time";
 import { AddCheckinForm } from "./add-checkin-form";
 
+export const metadata = { title: "Event" };
+
 type Props = PageProps<"/admin/events/[eventId]">;
 
 const selectClass =

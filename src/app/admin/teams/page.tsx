@@ -9,6 +9,8 @@ import { formatScore, getTeamScores } from "@/lib/scores";
 import { requireAdmin } from "@/lib/session";
 import { TEAMS } from "@/lib/teams";
 
+export const metadata = { title: "Teams" };
+
 async function Teams() {
   const admin = await requireAdmin();
   const [scores, trends] = await Promise.all([getTeamScores(), getTrends()]);

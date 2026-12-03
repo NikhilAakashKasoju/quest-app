@@ -10,6 +10,7 @@ export async function broadcastAlertsChanged() {
     `${url.replace(/\/$/, "")}/realtime/v1/api/broadcast`,
     {
       method: "POST",
+      signal: AbortSignal.timeout(5000),
       headers: {
         "Content-Type": "application/json",
         apikey: key,

@@ -7,6 +7,8 @@ import { auditLog, users } from "@/db/schema";
 import { requireSuperAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 
+export const metadata = { title: "Audit log" };
+
 const PAGE_SIZE = 100;
 type Props = PageProps<"/admin/audit">;
 
@@ -30,7 +32,12 @@ async function Log({ searchParams }: Pick<Props, "searchParams">) {
     .offset((page - 1) * PAGE_SIZE);
   return (
     <>
-      <div className="overflow-x-auto">
+      <div
+          role="region"
+          aria-label="Audit log"
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-muted">

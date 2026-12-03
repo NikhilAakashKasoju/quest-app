@@ -8,6 +8,8 @@ import { formatDateTime } from "@/lib/time";
 import { ConnectForm } from "./connect-form";
 import { SafetyEditor } from "./safety-editor";
 
+export const metadata = { title: "Content" };
+
 async function Content() {
   await requireAdmin();
   const [safety, items] = await Promise.all([getSafety(), getConnectItems()]);

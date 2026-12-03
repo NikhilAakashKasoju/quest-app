@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/session";
 import type { TeamSlug } from "@/lib/teams";
 import { TeamReveal } from "./team-reveal";
 
+export const metadata = { title: "Your team" };
+
 async function Reveal() {
   const user = await requireUser();
   if (!user.team || user.teamRevealedAt) redirect("/home");

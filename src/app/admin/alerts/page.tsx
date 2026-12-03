@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 import { AlertForm } from "./alert-form";
 
+export const metadata = { title: "Send alerts" };
+
 async function History() {
   await requireAdmin();
   const rows = await db.execute<{

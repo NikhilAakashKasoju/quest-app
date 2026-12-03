@@ -15,6 +15,8 @@ import { requireUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 import type { TeamSlug } from "@/lib/teams";
 
+export const metadata = { title: "Home" };
+
 async function Home() {
   const user = await requireUser();
   if (user.team && !user.teamRevealedAt) redirect("/reveal");

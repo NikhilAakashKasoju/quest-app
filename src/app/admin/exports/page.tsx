@@ -8,6 +8,8 @@ import { requireAdmin } from "@/lib/session";
 import { TEAMS } from "@/lib/teams";
 import { formatDateTime } from "@/lib/time";
 
+export const metadata = { title: "Exports" };
+
 const KINDS = [
   { kind: "users", label: "Users", formats: ["csv", "xlsx", "pdf"] },
   { kind: "checkins", label: "Check-ins", formats: ["csv", "xlsx"], records: true },

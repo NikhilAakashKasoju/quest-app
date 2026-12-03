@@ -3,6 +3,8 @@ import { EventCard } from "@/components/event-card";
 import { getParticipantEvents } from "@/lib/participant-events";
 import { requireUser } from "@/lib/session";
 
+export const metadata = { title: "Events" };
+
 async function Events() {
   const user = await requireUser();
   const list = await getParticipantEvents(user.id);

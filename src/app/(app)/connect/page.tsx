@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { getConnectItems } from "@/lib/content";
 import { requireUser } from "@/lib/session";
 
+export const metadata = { title: "Connect" };
+
 const KIND = {
   instagram: "Instagram",
   whatsapp: "WhatsApp",

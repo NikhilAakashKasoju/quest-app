@@ -22,6 +22,8 @@ import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 import { BulkTeamForm } from "../bulk-team-form";
 
+export const metadata = { title: "Person" };
+
 type Props = PageProps<"/admin/people/[userId]">;
 
 async function PersonDetail({ params }: Pick<Props, "params">) {

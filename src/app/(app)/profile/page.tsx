@@ -10,6 +10,8 @@ import { users } from "@/db/schema";
 import { attendanceRecord, getParticipantEvents } from "@/lib/participant-events";
 import { requireUser } from "@/lib/session";
 
+export const metadata = { title: "Profile" };
+
 async function Profile() {
   const user = await requireUser();
   const [[details], list] = await Promise.all([

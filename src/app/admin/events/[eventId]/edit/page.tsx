@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/session";
 import { toIstInput } from "@/lib/time";
 import { EventForm } from "../../event-form";
 
+export const metadata = { title: "Edit event" };
+
 type Props = PageProps<"/admin/events/[eventId]/edit">;
 
 async function EditEvent({ params }: Pick<Props, "params">) {

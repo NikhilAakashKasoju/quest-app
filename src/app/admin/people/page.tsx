@@ -14,6 +14,8 @@ import { formatDateTime } from "@/lib/time";
 import { BulkTeamForm } from "./bulk-team-form";
 import { FilterForm } from "./filter-form";
 
+export const metadata = { title: "People" };
+
 const PAGE_SIZE = 50;
 
 const COLUMNS: [label: string, sort?: PeopleFilter["sort"]][] = [
@@ -61,7 +63,12 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         ))}
       </div>
       <BulkTeamForm>
-        <div className="overflow-x-auto">
+        <div
+          role="region"
+          aria-label="People"
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-muted">
@@ -101,13 +108,15 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
               {people.map((p) => (
                 <tr key={p.id} className="border-b border-muted">
                   <td className="p-1">
-                    <input
-                      type="checkbox"
-                      name="userIds"
-                      value={p.id}
-                      aria-label={`Select ${p.name}`}
-                      className="size-3 accent-ink"
-                    />
+                    <label className="flex size-6 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        name="userIds"
+                        value={p.id}
+                        aria-label={`Select ${p.name}`}
+                        className="size-3 accent-ink"
+                      />
+                    </label>
                   </td>
                   <td className="p-1">
                     <Link href={`/admin/people/${p.id}`} className={linkClass}>

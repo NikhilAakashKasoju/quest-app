@@ -4,6 +4,8 @@ import { parseCheckinCode } from "@/lib/checkin-code";
 import { getCurrentUser } from "@/lib/session";
 import { CheckinForm } from "./checkin-form";
 
+export const metadata = { title: "Check in" };
+
 async function Checkin({
   searchParams,
 }: {

@@ -6,6 +6,8 @@ import { checkinUrl, getEvent } from "@/lib/admin-events";
 import { requireAdmin } from "@/lib/session";
 import { FullScreenButton } from "./full-screen-button";
 
+export const metadata = { title: "Check-in code" };
+
 type Props = PageProps<"/admin/events/[eventId]/present">;
 
 async function Present({ params }: Pick<Props, "params">) {

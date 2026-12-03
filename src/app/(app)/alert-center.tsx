@@ -76,7 +76,7 @@ export function AlertCenter() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-2">
+    <aside aria-label="Alerts" className="mx-auto w-full max-w-md px-2">
       <div className="flex justify-end">
         <Link
           href="/alerts"
@@ -123,6 +123,6 @@ export function AlertCenter() {
           );
         })}
       </div>
-    </div>
+    </aside>
   );
 }

@@ -7,6 +7,8 @@ import { checkinState, listEvents } from "@/lib/admin-events";
 import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
 
+export const metadata = { title: "Manage events" };
+
 async function EventList() {
   await requireAdmin();
   const list = await listEvents();

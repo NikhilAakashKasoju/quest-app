@@ -16,6 +16,7 @@ async function redis(command: (string | number)[]): Promise<unknown> {
       Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
     },
     body: JSON.stringify(command),
+    signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error(`Rate limiter returned ${response.status}`);
   return ((await response.json()) as { result: unknown }).result;

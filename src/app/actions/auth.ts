@@ -144,10 +144,17 @@ export async function login(
 
   // Counted before checking, so parallel guesses can't slip past the limit.
   const limitKey = `login:${input.idType}:${idValue}`;
-  if (!(await attempt(limitKey, 5, FIFTEEN_MINUTES))) {
-    return {
-      message: "Too many wrong attempts. Please try again in 15 minutes.",
-    };
+  const busy = { message: "This is taking too long. Please try again." };
+  try {
+    if (!(await attempt(limitKey, 5, FIFTEEN_MINUTES))) {
+      return {
+        message: "Too many wrong attempts. Please try again in 15 minutes.",
+      };
+    }
+  } catch {
+    // Without the limiter nobody gets in, rather than guesses being unlimited.
+    console.error("Login limiter failed");
+    return busy;
   }
 
   const query = db
@@ -158,7 +165,6 @@ export async function login(
     })
     .from(users)
     .where(and(eq(idColumn, idValue), isNull(users.deactivatedAt)));
-  const busy = { message: "This is taking too long. Please try again." };
 
   let user: Awaited<typeof query>[number] | undefined;
   try {
@@ -175,7 +181,11 @@ export async function login(
     return { message: "Those details don't match an account." };
   }
 
-  await clearAttempts(limitKey);
+  try {
+    await clearAttempts(limitKey);
+  } catch {
+    console.error("Login limiter failed");
+  }
   let session: string;
   try {
     session = await withTimeout(
@@ -260,7 +270,10 @@ export async function resetPassword(
   const { token, password } = parsed.data;
   const passwordHash = await hashPassword(password);
 
-  const changed = await db.transaction(async (tx) => {
+  const work = db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select set_config('lock_timeout', '8s', true), set_config('statement_timeout', '10s', true)`,
+    );
     // One statement claims the token, so it can only ever be used once.
     const [reset] = await tx
       .update(passwordResets)
@@ -291,6 +304,13 @@ export async function resetPassword(
     await tx.delete(sessions).where(eq(sessions.userId, reset.userId));
     return true;
   });
+  let changed: boolean;
+  try {
+    changed = await withTimeout(work, 15_000);
+  } catch {
+    console.error("Password reset failed");
+    return { message: "This is taking too long. Please try again." };
+  }
   if (!changed) return invalid;
 
   return { done: true, message: "Your password has been changed." };

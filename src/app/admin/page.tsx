@@ -30,6 +30,7 @@ const ACTIVITY_ICONS: Record<string, IconName> = {
   checkin: "check",
   "team.change": "move",
   "alert.send": "alerts",
+  "alert.remove": "alerts",
 };
 
 /** The event that matters now: check-in open, or the next to open. */

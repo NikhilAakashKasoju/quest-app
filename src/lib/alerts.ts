@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
 
 export type UserAlert = {
@@ -10,6 +10,13 @@ export type UserAlert = {
   read: boolean;
   dismissed: boolean;
 };
+
+/** Narrows `alerts` to those sent to everyone, or to one team. */
+export function audienceFilter(audience: string): SQL | undefined {
+  if (!audience) return undefined;
+  if (audience === "everyone") return sql`alerts.audience_team_ids is null`;
+  return sql`(select id from teams where slug = ${audience}) = any(alerts.audience_team_ids)`;
+}
 
 /** Alerts for everyone or the user's team, since they joined. Newest first. */
 export async function getUserAlerts(userId: string): Promise<UserAlert[]> {

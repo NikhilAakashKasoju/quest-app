@@ -75,6 +75,8 @@ function describe(row: Row): string {
       return `removed ${person} from ${event}`;
     case "alert.send":
       return `sent ${d.priority === "urgent" ? "an urgent alert" : "an alert"} to ${teamList(d.teams)}: ${text(d.title)}`;
+    case "alert.remove":
+      return `removed the alert sent to ${teamList(d.teams)}: ${text(d.title)}`;
     case "content.publish":
       return "published Safety & Protocols";
     case "content.connect_add":

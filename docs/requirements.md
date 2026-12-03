@@ -241,6 +241,7 @@ Admins can send an alert to everyone or to selected teams; it appears instantly 
 - **In-app delivery (works for everyone):** live via Supabase Realtime to anyone with the app open; everyone else sees it the next time they open the app.
 - **Push notifications (bonus):** Web Push to users who allow notifications. On iPhone this only works when the user has added the app to their home screen (iOS 16.4+), so onboarding should include a short "Add to Home Screen" prompt. Android Chrome supports it directly.
 - **Admin view:** alert history with sent time, audience, and how many users have seen it.
+- **Remove:** an admin can remove one alert, several, or all (optionally only those sent to everyone or to one team). They disappear from every app; the audit log keeps what they said. A notification already on a phone stays there.
 - Do not promise SMS or WhatsApp delivery in v1; it needs a paid provider and template approval.
 
 ## Tech stack and architecture
@@ -317,7 +318,7 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 **The hexagon as the system**
 
 - The logo is a hexagon split into six facets, each in a team color, next to the "Quest App" wordmark. Every user sees the whole and knows their place in it.
-- **Home leaderboard = the Hexagon:** instead of a bar list, the six team scores sit around a central hexagon; each facet fills from the center outward in proportion to its score out of 100. The user's own facet glows softly. Readable at a glance, and different from any standard leaderboard.
+- **Home leaderboard = the Hexagon:** instead of a bar list, the six team scores sit around a central hexagon; each facet fills from the center outward in proportion to its score out of 100. The user's own facet is slightly enlarged and glows softly. Readable at a glance, and different from any standard leaderboard.
 - **Team reveal:** after sign-up the hexagon rotates slowly, facets light up one by one, and it settles with the user's facet lifting out to fill the screen with their emblem and team name. About 3 seconds, skippable, reduced-motion fallback.
 - **Check-in success:** the user's facet pulses and a thin ring of light travels around the hexagon edge, showing the team score ticking up.
 

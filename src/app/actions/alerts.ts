@@ -1,12 +1,13 @@
 "use server";
 
-import { inArray, sql } from "drizzle-orm";
+import { and, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { alerts, pushSubscriptions, teams } from "@/db/schema";
+import { alerts, auditLog, pushSubscriptions, teams } from "@/db/schema";
 import { audit } from "@/lib/audit";
+import { audienceFilter } from "@/lib/alerts";
 import { isPushEndpoint, sendPush } from "@/lib/push";
 import { broadcastAlertsChanged } from "@/lib/realtime";
 import { requireAdmin, requireUser } from "@/lib/session";
@@ -78,6 +79,69 @@ export async function sendAlert(
   });
   revalidatePath("/admin/alerts");
   return { done: true, message: "Alert sent." };
+}
+
+const removalSchema = z.union([
+  z.object({ ids: z.array(z.uuid()).min(1).max(100) }),
+  z.object({
+    /** "" for every alert, "everyone", or a team */
+    audience: z.string().max(30),
+    /** The newest alert on the admin's screen, so a later one is never lost */
+    upTo: z.iso.datetime(),
+  }),
+]);
+
+/** Takes alerts out of every app. The audit log keeps what they said. */
+export async function removeAlerts(
+  input: z.input<typeof removalSchema>,
+): Promise<{ removed: number }> {
+  const admin = await requireAdmin();
+  const what = removalSchema.parse(input);
+  const removed = await db.transaction(async (tx) => {
+    const gone = await tx
+      .delete(alerts)
+      .where(
+        "ids" in what
+          ? inArray(alerts.id, what.ids)
+          : and(
+              sql`date_trunc('milliseconds', ${alerts.sentAt}) <= ${what.upTo}::timestamptz`,
+              audienceFilter(what.audience),
+            ),
+      )
+      .returning();
+    if (!gone.length) return 0;
+    const names = new Map(
+      (await tx.select({ id: teams.id, slug: teams.slug }).from(teams)).map(
+        (t) => [t.id, t.slug],
+      ),
+    );
+    await tx.insert(auditLog).values(
+      gone.map((a) => ({
+        actorId: admin.id,
+        action: "alert.remove",
+        targetType: "alert",
+        targetId: a.id,
+        details: {
+          title: a.title,
+          body: a.body,
+          priority: a.priority,
+          teams: a.audienceTeamIds?.map((id) => names.get(id)) ?? "all",
+          sentAt: a.sentAt.toISOString(),
+        },
+      })),
+    );
+    return gone.length;
+  });
+  if (removed) {
+    try {
+      await broadcastAlertsChanged();
+    } catch {
+      // Open apps also check on a timer, so the alerts still go.
+      console.error("Realtime broadcast failed");
+    }
+  }
+  revalidatePath("/admin", "layout");
+  return { removed };
 }
 
 const idList = z.array(z.uuid()).min(1).max(100);

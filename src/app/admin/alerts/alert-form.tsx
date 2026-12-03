@@ -206,7 +206,7 @@ export function AlertForm() {
       </Panel>
       {asking && (
         <ConfirmDialog
-          question={`Send this alert to ${who}? It can't be unsent.`}
+          question={`Send this alert to ${who}? You can remove it from the app later, but not from phones that already showed it.`}
           action="Send alert"
           danger={urgent}
           onConfirm={() => {

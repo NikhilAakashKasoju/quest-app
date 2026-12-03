@@ -37,6 +37,7 @@ export async function getOverview() {
 const ACTIONS: Record<string, string> = {
   "team.change": "changed a team",
   "alert.send": "sent an alert",
+  "alert.remove": "removed an alert",
 };
 
 export async function getActivity() {
@@ -61,7 +62,7 @@ export async function getActivity() {
         from audit_log l
         left join users u on u.id = l.actor_id
         left join users p on l.target_type = 'user' and p.id::text = l.target_id
-        where l.action in ('team.change', 'alert.send')
+        where l.action in ('team.change', 'alert.send', 'alert.remove')
         order by l.created_at desc limit 20)
     ) feed order by at desc limit 20
   `);

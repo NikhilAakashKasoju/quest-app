@@ -1,0 +1,143 @@
+/*
+ * Quest App design tokens. The only place colors, spacing, radius and motion
+ * values are defined.
+ *
+ * Each team has: the color, a 10% -tint for backgrounds, -text for words in the
+ * team color, and -on for words on top of the team color. -text and -on meet
+ * WCAG AA (4.5:1).
+ */
+:root {
+  color-scheme: light dark;
+
+  --base: #F7F5F0;
+  --text: #12141C;
+  --text-muted: #626366;
+
+  --team-bold: #C8102E;
+  --team-bold-tint: #F2DEDD;
+  --team-bold-text: #C4102D;
+  --team-bold-on: #FFFFFF;
+
+  --team-brave: #1F4FD8;
+  --team-brave-tint: #E1E4EE;
+  --team-brave-text: #1F4FD8;
+  --team-brave-on: #FFFFFF;
+
+  --team-fearless: #D99A00;
+  --team-fearless-tint: #F4ECD8;
+  --team-fearless-text: #875F00;
+  --team-fearless-on: #12141C;
+
+  --team-unbound: #7B3FE4;
+  --team-unbound-tint: #EBE3EF;
+  --team-unbound-text: #793EDF;
+  --team-unbound-on: #FFFFFF;
+
+  --team-trailblazers: #F2561D;
+  --team-trailblazers-tint: #F7E5DB;
+  --team-trailblazers-text: #B34015;
+  --team-trailblazers-on: #12141C;
+
+  --team-pathfinders: #0E9F8A;
+  --team-pathfinders-tint: #E0ECE6;
+  --team-pathfinders-text: #0A7263;
+  --team-pathfinders-on: #12141C;
+
+  --motion-fast: 200ms;
+  --motion-base: 300ms;
+  --motion-slow: 400ms;
+  --motion-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --base: #12141C;
+    --text: #F7F5F0;
+    --text-muted: #A7A6A6;
+
+    --team-bold: #DB6175;
+    --team-bold-tint: #261C25;
+    --team-bold-text: #DB6175;
+    --team-bold-on: #12141C;
+
+    --team-brave: #6284E4;
+    --team-brave-tint: #1A1F30;
+    --team-brave-text: #6284E4;
+    --team-brave-on: #12141C;
+
+    --team-fearless: #D99A00;
+    --team-fearless-tint: #262119;
+    --team-fearless-text: #D99A00;
+    --team-fearless-on: #12141C;
+
+    --team-unbound: #9D71EB;
+    --team-unbound-tint: #201D31;
+    --team-unbound-text: #9D71EB;
+    --team-unbound-on: #12141C;
+
+    --team-trailblazers: #F2561D;
+    --team-trailblazers-tint: #281B1C;
+    --team-trailblazers-text: #F2561D;
+    --team-trailblazers-on: #12141C;
+
+    --team-pathfinders: #0E9F8A;
+    --team-pathfinders-tint: #122227;
+    --team-pathfinders-text: #0E9F8A;
+    --team-pathfinders-on: #12141C;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+@theme inline {
+  /* Only token colors exist; Tailwind's default palette is removed. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-surface: var(--base);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-bold: var(--team-bold);
+  --color-bold-tint: var(--team-bold-tint);
+  --color-bold-text: var(--team-bold-text);
+  --color-bold-on: var(--team-bold-on);
+  --color-brave: var(--team-brave);
+  --color-brave-tint: var(--team-brave-tint);
+  --color-brave-text: var(--team-brave-text);
+  --color-brave-on: var(--team-brave-on);
+  --color-fearless: var(--team-fearless);
+  --color-fearless-tint: var(--team-fearless-tint);
+  --color-fearless-text: var(--team-fearless-text);
+  --color-fearless-on: var(--team-fearless-on);
+  --color-unbound: var(--team-unbound);
+  --color-unbound-tint: var(--team-unbound-tint);
+  --color-unbound-text: var(--team-unbound-text);
+  --color-unbound-on: var(--team-unbound-on);
+  --color-trailblazers: var(--team-trailblazers);
+  --color-trailblazers-tint: var(--team-trailblazers-tint);
+  --color-trailblazers-text: var(--team-trailblazers-text);
+  --color-trailblazers-on: var(--team-trailblazers-on);
+  --color-pathfinders: var(--team-pathfinders);
+  --color-pathfinders-tint: var(--team-pathfinders-tint);
+  --color-pathfinders-text: var(--team-pathfinders-text);
+  --color-pathfinders-on: var(--team-pathfinders-on);
+
+  /* 8 px grid: p-1 is 8 px, p-2 is 16 px, p-0.5 is 4 px. */
+  --spacing: 0.5rem;
+
+  --radius-card: 16px;
+  --radius-control: 8px;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --default-transition-duration: var(--motion-base);
+  --default-transition-timing-function: var(--motion-ease);
+  --ease-out: var(--motion-ease);
+}

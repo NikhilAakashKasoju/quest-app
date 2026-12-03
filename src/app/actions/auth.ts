@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { db } from "@/db";
@@ -9,8 +9,14 @@ import { hashAadhaar } from "@/lib/aadhaar";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { attempt, clearAttempts } from "@/lib/rate-limit";
-import { createSession, endSession, requireUser } from "@/lib/session";
+import {
+  endSession,
+  insertSession,
+  requireUser,
+  setSessionCookie,
+} from "@/lib/session";
 import { assignTeam } from "@/lib/team-assignment";
+import { TimeoutError, withTimeout } from "@/lib/timeout";
 import { hashToken, newToken } from "@/lib/tokens";
 import {
   type FieldErrors,
@@ -55,11 +61,20 @@ export async function signup(
           aadhaarLast4: input.idNumber.slice(-4),
         };
   // Before the transaction, so the team lock is held as briefly as possible.
+  const started = Date.now();
   const passwordHash = await hashPassword(input.password);
+  const hashed = Date.now();
+  let step = "connect";
 
-  let userId: string;
+  let session: string;
   try {
-    userId = await db.transaction(async (tx) => {
+    // One transaction, so nobody gets an account without being signed in.
+    const work = db.transaction(async (tx) => {
+      step = "limits";
+      await tx.execute(
+        sql`select set_config('lock_timeout', '8s', true), set_config('statement_timeout', '10s', true)`,
+      );
+      step = "user";
       const [user] = await tx
         .insert(users)
         .values({
@@ -71,9 +86,15 @@ export async function signup(
           consentAt: new Date(),
         })
         .returning({ id: users.id });
+      // Before the team lock, so the lock is held as briefly as possible.
+      step = "session";
+      const value = await insertSession(tx, user.id, true);
+      step = "team";
       await assignTeam(tx, user.id);
-      return user.id;
+      step = "commit";
+      return value;
     });
+    session = await withTimeout(work, 15_000);
   } catch (error) {
     if (isUniqueViolation(error)) {
       return {
@@ -82,11 +103,26 @@ export async function signup(
       };
     }
     // The error itself is not logged: query errors carry submitted values.
-    console.error("Sign-up failed");
+    console.error("Sign-up failed", {
+      step,
+      timedOut: error instanceof TimeoutError,
+      hashMs: hashed - started,
+      totalMs: Date.now() - started,
+    });
+    if (error instanceof TimeoutError) {
+      return {
+        message:
+          "This is taking too long. Please try again. If it says your account exists, log in.",
+      };
+    }
     return { message: "Something went wrong. Please try again." };
   }
 
-  await createSession(userId, true);
+  const totalMs = Date.now() - started;
+  if (totalMs > 3000) {
+    console.warn("Slow sign-up", { hashMs: hashed - started, totalMs });
+  }
+  await setSessionCookie(session);
   redirect("/reveal");
 }
 
@@ -114,7 +150,7 @@ export async function login(
     };
   }
 
-  const [user] = await db
+  const query = db
     .select({
       id: users.id,
       phone: users.phone,
@@ -122,6 +158,15 @@ export async function login(
     })
     .from(users)
     .where(and(eq(idColumn, idValue), isNull(users.deactivatedAt)));
+  const busy = { message: "This is taking too long. Please try again." };
+
+  let user: Awaited<typeof query>[number] | undefined;
+  try {
+    [user] = await withTimeout(query.execute(), 10_000);
+  } catch {
+    console.error("Login lookup failed");
+    return busy;
+  }
 
   const hash =
     user?.passwordHash ?? (await (dummyHash ??= hashPassword(newToken())));
@@ -131,7 +176,17 @@ export async function login(
   }
 
   await clearAttempts(limitKey);
-  await createSession(user.id, input.remember === "on");
+  let session: string;
+  try {
+    session = await withTimeout(
+      insertSession(db, user.id, input.remember === "on"),
+      10_000,
+    );
+  } catch {
+    console.error("Login session failed");
+    return busy;
+  }
+  await setSessionCookie(session);
   redirect("/home");
 }
 

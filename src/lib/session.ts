@@ -11,20 +11,32 @@ import {
   SESSION_DAYS,
   sessionCookieOptions,
 } from "./session-cookie";
+import { withTimeout } from "./timeout";
 import { hashToken, newToken } from "./tokens";
 
 const DAY = 24 * 60 * 60 * 1000;
 const lifetime = (cookie: string) =>
   (cookie.startsWith("p.") ? SESSION_DAYS : 1) * DAY;
 
-export async function createSession(userId: string, remember: boolean) {
+type Executor = Pick<typeof db, "insert">;
+
+/** Saves a session and returns its cookie value. Works inside a transaction. */
+export async function insertSession(
+  executor: Executor,
+  userId: string,
+  remember: boolean,
+) {
   const value = `${remember ? "p" : "s"}.${newToken()}`;
-  await db.insert(sessions).values({
+  await executor.insert(sessions).values({
     userId,
     tokenHash: hashToken(value),
     userAgent: (await headers()).get("user-agent")?.slice(0, 300),
     expiresAt: new Date(Date.now() + lifetime(value)),
   });
+  return value;
+}
+
+export async function setSessionCookie(value: string) {
   (await cookies()).set(SESSION_COOKIE, value, sessionCookieOptions(value));
 }
 
@@ -46,7 +58,7 @@ export const getCurrentUser = cache(async () => {
   await connection();
   const now = new Date();
 
-  const [row] = await db
+  const query = db
     .select({
       id: users.id,
       name: users.name,
@@ -68,6 +80,7 @@ export const getCurrentUser = cache(async () => {
         isNull(users.deactivatedAt),
       ),
     );
+  const [row] = await withTimeout(query.execute(), 10_000);
   if (!row) return null;
 
   // Throttled, so ordinary page views stay read-only.

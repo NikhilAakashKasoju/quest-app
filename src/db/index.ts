@@ -10,9 +10,17 @@ const globalForDb = globalThis as typeof globalThis & {
   questSql?: postgres.Sql;
 };
 
-// prepare: false is required by the Supabase transaction pooler.
+// prepare: false is required by the Supabase transaction pooler. Connections are
+// few and short-lived, because every server instance shares that pooler.
 export const client =
-  globalForDb.questSql ?? postgres(url, { prepare: false, max: 10 });
+  globalForDb.questSql ??
+  postgres(url, {
+    prepare: false,
+    max: 4,
+    idle_timeout: 10,
+    max_lifetime: 5 * 60,
+    connect_timeout: 10,
+  });
 
 if (process.env.NODE_ENV !== "production") globalForDb.questSql = client;
 

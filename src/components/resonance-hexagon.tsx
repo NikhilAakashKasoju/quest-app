@@ -1,7 +1,10 @@
 import { hexagonFacets, scoreBands } from "@/lib/hexagon";
 import { TEAMS } from "@/lib/teams";
 
-const GLOW = [7, 5.5, 4, 2.5, 1.2];
+// Outline widths, widest first: together they fade outward like light.
+const GLOW = [13, 11, 9, 7, 5, 3.2, 1.6];
+// From the centre, so the larger facet moves outward, clear of its neighbours.
+const MINE = "scale(1.1)";
 const FACETS = hexagonFacets(42.2, 13, 2.2);
 
 /** Ten rings per facet, lit outward from the centre. Decorative. */
@@ -16,14 +19,21 @@ export function ResonanceHexagon({
   className?: string;
 }) {
   const facets = scoreBands(scores);
+  // The user's own facet last, so its glow falls on the others.
+  const drawn = TEAMS.map((team, i) => ({ team, i })).sort(
+    (a, b) => Number(a.team.slug === mine) - Number(b.team.slug === mine),
+  );
   return (
     <svg
-      viewBox="-40 -46 80 92"
+      viewBox="-43 -50 86 100"
       aria-hidden="true"
       className={`overflow-visible ${className ?? ""}`}
     >
-      {TEAMS.map((team, i) => (
-        <g key={team.slug}>
+      {drawn.map(({ team, i }) => (
+        <g
+          key={team.slug}
+          transform={team.slug === mine ? MINE : undefined}
+        >
           {/* Layered strokes: Safari ignores CSS filters inside an SVG. */}
           {team.slug === mine &&
             GLOW.map((width) => (
@@ -34,9 +44,13 @@ export function ResonanceHexagon({
                 stroke={`var(--team-${team.slug})`}
                 strokeWidth={width}
                 strokeLinejoin="round"
-                opacity="0.09"
+                opacity="0.1"
               />
             ))}
+          {/* Keeps the glow out from between the rings. */}
+          {team.slug === mine && (
+            <polygon points={FACETS[i]} fill="var(--base)" />
+          )}
           {facets[i].map((band, k) => (
             <g key={k}>
               <polygon

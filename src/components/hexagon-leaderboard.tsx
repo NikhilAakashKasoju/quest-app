@@ -38,14 +38,14 @@ export function HexagonLeaderboard({
   };
   return (
     <section aria-label="Leaderboard" className="flex w-full flex-col gap-2">
-      <div className="grid grid-cols-[1fr_2fr_1fr] items-center">
-        <ul className="grid gap-2">{[5, 4, 3].map(label)}</ul>
+      <div className="-mx-1 grid grid-cols-[1fr_2fr_1fr] items-center gap-x-1">
+        <ul className="relative grid gap-2">{[5, 4, 3].map(label)}</ul>
         <ResonanceHexagon
           scores={TEAMS.map((t) => bySlug.get(t.slug)?.score ?? 0)}
           mine={mine}
           className="w-full"
         />
-        <ul className="grid gap-2">{[0, 1, 2].map(label)}</ul>
+        <ul className="relative grid gap-2">{[0, 1, 2].map(label)}</ul>
       </div>
       <p className="text-sm text-muted">Each ring is 10 points</p>
     </section>

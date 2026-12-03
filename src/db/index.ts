@@ -17,6 +17,9 @@ export const client =
   postgres(url, {
     prepare: false,
     max: 4,
+    // The pooler never answers queries sent ahead on a busy connection, so they
+    // would hang. Extra queries wait for a free connection instead.
+    max_pipeline: 1,
     idle_timeout: 10,
     max_lifetime: 5 * 60,
     connect_timeout: 10,

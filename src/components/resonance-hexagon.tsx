@@ -5,9 +5,14 @@ import { TEAMS } from "@/lib/teams";
 const GLOW = [13, 11, 9, 7, 5, 3.2, 1.6];
 // From the centre, so the larger facet moves outward, clear of its neighbours.
 const MINE = "scale(1.1)";
+// Round the hexagon, and outward along each facet.
+const delay = (facet: number, ring: number) => `${facet * 80 + ring * 45}ms`;
 const FACETS = hexagonFacets(42.2, 13, 2.2);
 
-/** Ten rings per facet, lit outward from the centre. Decorative. */
+/**
+ * Ten rings per facet, lit outward from the centre. Light passes through every
+ * ring, so an empty hexagon comes alive too. Decorative.
+ */
 export function ResonanceHexagon({
   scores,
   mine,
@@ -39,6 +44,8 @@ export function ResonanceHexagon({
             GLOW.map((width) => (
               <polygon
                 key={width}
+                className="light"
+                style={{ animationDelay: "900ms" }}
                 points={FACETS[i]}
                 fill="none"
                 stroke={`var(--team-${team.slug})`}
@@ -57,12 +64,19 @@ export function ResonanceHexagon({
                 points={band.base}
                 fill={`var(--team-${team.slug}-tint)`}
               />
-              {band.lit && (
+              {band.lit ? (
                 <polygon
                   points={band.lit}
                   fill={`var(--team-${team.slug})`}
                   className="light"
-                  style={{ animationDelay: band.delay }}
+                  style={{ animationDelay: delay(i, k) }}
+                />
+              ) : (
+                <polygon
+                  points={band.base}
+                  fill={`var(--team-${team.slug})`}
+                  className="sweep"
+                  style={{ animationDelay: delay(i, k) }}
                 />
               )}
             </g>

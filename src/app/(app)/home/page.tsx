@@ -7,6 +7,7 @@ import { EventCard } from "@/components/event-card";
 import { InstallPrompt } from "@/components/install-prompt";
 import { HexagonLeaderboard } from "@/components/hexagon-leaderboard";
 import { getUserAlerts } from "@/lib/alerts";
+import { Replay } from "@/components/replay";
 import { TeamBanner } from "@/components/team-banner";
 import { APP_NAME } from "@/lib/brand";
 import { attendanceRecord, getParticipantEvents } from "@/lib/participant-events";
@@ -46,7 +47,9 @@ async function Home() {
           <p>You&apos;re not in a team yet.</p>
         </header>
       )}
-      <HexagonLeaderboard scores={scores} mine={slug} />
+      <Replay>
+        <HexagonLeaderboard scores={scores} mine={slug} moving />
+      </Replay>
       {slug && (
         <Link href="/checkin" className={buttonClass}>
           Enter code / Scan QR

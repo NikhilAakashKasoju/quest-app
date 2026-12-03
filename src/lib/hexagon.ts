@@ -52,7 +52,6 @@ export function scoreBands(scores: number[]) {
                 facet
               ]
             : null,
-        delay: `${k * 45}ms`,
       };
     }),
   );

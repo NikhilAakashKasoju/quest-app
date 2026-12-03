@@ -29,7 +29,9 @@ export function TeamBanner({
         className="absolute inset-0 size-full"
       />
       <div className="relative flex flex-col items-center">
-        <EmblemLines team={slug} className="size-7" />
+        <span className="moving">
+          <EmblemLines team={slug} className="float size-7" />
+        </span>
         <h1 className="font-display text-3xl">{name}</h1>
         <p className="tabular font-display text-5xl">{formatScore(score)}</p>
         <p className="text-sm">

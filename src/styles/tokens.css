@@ -53,6 +53,8 @@
   --motion-fast: 200ms;
   --motion-base: 300ms;
   --motion-slow: 400ms;
+  /* One breath: the team logos' continuous motion. */
+  --motion-breath: 2400ms;
   --motion-ease: cubic-bezier(0, 0, 0.2, 1);
 }
 

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { formatScore, type TeamScore } from "@/lib/scores";
 import { TEAMS } from "@/lib/teams";
 import { Emblem } from "./emblem";
@@ -9,9 +10,12 @@ const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 export function HexagonLeaderboard({
   scores,
   mine,
+  moving = false,
 }: {
   scores: TeamScore[];
   mine?: string;
+  /** Keeps the team logos in motion */
+  moving?: boolean;
 }) {
   const bySlug = new Map(scores.map((s, i) => [s.slug, { ...s, rank: i }]));
   const label = (index: number) => {
@@ -21,10 +25,18 @@ export function HexagonLeaderboard({
     return (
       <li
         key={team.slug}
-        className={`flex flex-col items-center ${team.slug === mine ? "font-semibold" : ""}`}
-        style={{ color: `var(--team-${team.slug}-text)` }}
+        className={`arrive flex flex-col items-center ${team.slug === mine ? "font-semibold" : ""}`}
+        style={
+          {
+            color: `var(--team-${team.slug}-text)`,
+            // Just after the light starts along this team's facet.
+            animationDelay: `${index * 80 + 200}ms`,
+            "--from": index < 3 ? "-24px" : "24px",
+            "--wave": `${index * -800}ms`,
+          } as CSSProperties
+        }
       >
-        <Emblem team={team.slug} className="size-4" />
+        <Emblem team={team.slug} className="float size-4" />
         <span className="tabular font-display text-xl">
           {formatScore(score)}
         </span>
@@ -37,7 +49,10 @@ export function HexagonLeaderboard({
     );
   };
   return (
-    <section aria-label="Leaderboard" className="flex w-full flex-col gap-2">
+    <section
+      aria-label="Leaderboard"
+      className={`home-motion flex w-full flex-col gap-2 ${moving ? "moving" : ""}`}
+    >
       <div className="-mx-1 grid grid-cols-[1fr_2fr_1fr] items-center gap-x-1">
         <ul className="relative grid gap-2">{[5, 4, 3].map(label)}</ul>
         <ResonanceHexagon

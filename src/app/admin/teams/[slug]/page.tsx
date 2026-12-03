@@ -62,7 +62,7 @@ async function TeamView({ params }: Pick<Props, "params">) {
       />
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 overflow-hidden rounded-card border border-line bg-surface px-2 pb-3 text-center">
       <TeamBanner slug={team.slug} name={team.name} score={score} className="-mx-2 w-[calc(100%+2rem)]" />
-      <HexagonLeaderboard scores={scores} mine={slug} />
+      <HexagonLeaderboard scores={scores} mine={slug} moving />
       {latest && (
         <section className="w-full">
           <h2 className="font-display text-xl">Latest alert</h2>

@@ -44,12 +44,171 @@
   }
 }
 
+/* A ring that isn't filled glows as the light passes, then rests. */
+.sweep {
+  opacity: 0;
+  animation: sweep calc(var(--motion-slow) * 2) var(--motion-ease);
+}
+
+@keyframes sweep {
+  35% {
+    opacity: 0.9;
+  }
+}
+
+/* A team's score, arriving from the hexagon. */
+.arrive {
+  animation: arrive var(--motion-slow) var(--motion-ease) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0)) scale(0.8);
+  }
+}
+
+/* Team logos: each floats, and its own lines move in character. */
+.moving .float,
+.moving [class^="emblem-"] {
+  animation: var(--motion-breath) ease-in-out infinite alternate;
+}
+
+.moving [class^="emblem-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.moving .float {
+  animation-name: float;
+  animation-delay: var(--wave, 0ms);
+}
+
+.moving .emblem-bold-0 {
+  animation-name: sway;
+}
+
+.moving .emblem-brave-1 {
+  animation-name: pulse;
+}
+
+.moving .emblem-fearless-1 {
+  transform-origin: 50% 100%;
+  animation-name: flicker;
+}
+
+.moving .emblem-unbound-1 {
+  transform-origin: 100% 50%;
+  animation-name: flap;
+}
+
+.moving .emblem-unbound-2 {
+  transform-origin: 0 50%;
+  animation-name: flap;
+}
+
+.moving .emblem-trailblazers-0 {
+  animation-name: fly;
+}
+
+.moving .emblem-trailblazers-1 {
+  animation-name: trail;
+}
+
+.moving .emblem-pathfinders-1 {
+  animation-name: sway-wide;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(2px) scale(0.97);
+  }
+  to {
+    transform: translateY(-3px) scale(1.06);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes sway-wide {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1, 0.8);
+  }
+  to {
+    transform: scale(1.15, 1.5);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.65);
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translate(-1px, 1px);
+  }
+  to {
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes trail {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+    transform: translate(1px, -1px);
+  }
+}
+
+/* "Home animations: Off" in Profile. */
+:root[data-motion="off"]
+  :is(.home-motion, .moving)
+  :is(.light, .sweep, .arrive, .float, [class^="emblem-"]) {
+  animation: none;
+}
+
 .hex {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .light,
+  .sweep,
+  .arrive,
+  .moving .float,
+  .moving [class^="emblem-"],
   .rise {
     animation: none;
   }

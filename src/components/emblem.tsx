@@ -54,8 +54,8 @@ export function Emblem({
         fill={`var(--team-${team})`}
         stroke="none"
       />
-      {PATHS[team].map((d) => (
-        <path key={d} d={d} />
+      {PATHS[team].map((d, i) => (
+        <path key={d} d={d} className={`emblem-${team}-${i}`} />
       ))}
     </svg>
   );
@@ -80,8 +80,13 @@ export function EmblemLines({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {PATHS[team].map((d) => (
-        <path key={d} d={d} pathLength={1} />
+      {PATHS[team].map((d, i) => (
+        <path
+          key={d}
+          d={d}
+          pathLength={1}
+          className={`emblem-${team}-${i}`}
+        />
       ))}
     </svg>
   );

@@ -6,6 +6,7 @@ import { linkClass } from "@/components/button-styles";
 import { AppearanceSetting } from "@/components/appearance-setting";
 import { AttendanceRings } from "@/components/attendance-rings";
 import { ConfirmButton } from "@/components/confirm-button";
+import { MotionSetting } from "@/components/motion-setting";
 import { PushSettings } from "@/components/push-settings";
 import { db } from "@/db";
 import { users } from "@/db/schema";
@@ -63,6 +64,7 @@ async function Profile() {
       </dl>
       <PushSettings />
       <AppearanceSetting />
+      <MotionSetting />
       {details.deletionRequestedAt ? (
         <form action={cancelDeletionRequest}>
           <p>You asked for your account to be deleted.</p>

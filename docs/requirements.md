@@ -327,7 +327,7 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 - Centered, mirrored layouts on every participant screen; one primary action per screen.
 - Generous whitespace on an 8 px grid; max two type sizes per card.
 - Neutral base so team colors carry meaning: warm ivory (#F7F5F0) in light mode, deep ink (#12141C) in dark mode. Team color appears as the header band, accents and the user's facet, never as full-screen saturated backgrounds.
-- Motion is slow and soft (200–400 ms, ease-out), never bouncy or noisy. No more than one animation running at a time.
+- Motion is slow and soft (200–400 ms, ease-out), never bouncy or noisy. No more than one animation running at a time. Exception, decided by the owner: on Home the hexagon plays every time it is opened, filled or not, the six scores arrive with it, and the team logos move continuously. Profile has a setting to turn these off, and reduced-motion settings do too.
 
 **Typography and detail**
 

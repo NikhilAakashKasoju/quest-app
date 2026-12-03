@@ -3,24 +3,17 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { hashPassword } from "../lib/password";
 import { TEAMS } from "../lib/teams";
+import { email, heartfulnessId, newPassword, phone } from "../lib/validation";
 import { teams, users } from "./schema";
 
 config({ path: ".env.local", quiet: true });
 
 const superAdminSchema = z.object({
   SUPER_ADMIN_NAME: z.string().trim().min(1),
-  SUPER_ADMIN_HEARTFULNESS_ID: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9]{4,20}$/, "must be 4–20 letters or digits"),
-  SUPER_ADMIN_PHONE: z
-    .string()
-    .transform((v) => v.replace(/[\s-]/g, "").replace(/^\+91/, ""))
-    .pipe(z.string().regex(/^\d{10}$/, "must be 10 digits"))
-    .transform((v) => `+91${v}`),
-  SUPER_ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
-  SUPER_ADMIN_PASSWORD: z.string().min(8),
+  SUPER_ADMIN_HEARTFULNESS_ID: heartfulnessId,
+  SUPER_ADMIN_PHONE: phone,
+  SUPER_ADMIN_EMAIL: email,
+  SUPER_ADMIN_PASSWORD: newPassword,
 });
 
 async function main() {

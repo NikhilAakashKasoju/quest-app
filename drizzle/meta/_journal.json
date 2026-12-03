@@ -8,6 +8,13 @@
       "when": 1796282605870,
       "tag": "0000_sturdy_scalphunter",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796283959319,
+      "tag": "0001_classy_scream",
+      "breakpoints": true
     }
   ]
 }

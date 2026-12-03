@@ -43,7 +43,7 @@ export const users = pgTable(
     /** E.164, e.g. +919876543210 */
     phone: text("phone").notNull(),
     /** Stored lowercase */
-    email: text("email").notNull(),
+    email: text("email").notNull().unique(),
     /** Stored uppercase */
     heartfulnessId: text("heartfulness_id").unique(),
     /** HMAC-SHA256 with ID_HASH_SECRET; the full number is never stored */
@@ -53,16 +53,18 @@ export const users = pgTable(
     role: userRole("role").notNull().default("participant"),
     /** Null only for the seeded super admin, who has not seen the form */
     consentAt: ts("consent_at"),
+    /** Set once the team reveal has been seen */
+    teamRevealedAt: ts("team_revealed_at"),
     deactivatedAt: ts("deactivated_at"),
     createdAt: createdAt(),
     lastActiveAt: ts("last_active_at"),
   },
   (t) => [
-    index("users_email_idx").on(t.email),
     index("users_phone_idx").on(t.phone),
     index("users_role_idx").on(t.role),
     index("users_last_active_at_idx").on(t.lastActiveAt),
     index("users_created_at_idx").on(t.createdAt),
+    check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
     check(
       "users_has_identifier",
       sql`${t.heartfulnessId} is not null or ${t.aadhaarHash} is not null`,

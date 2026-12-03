@@ -352,14 +352,19 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 | Leaderboard | Visible to participants at all times |
 | Admins | No fixed number; super admin can make any user an admin |
 | Language | English only |
+| Heartfulness ID format | 4–20 letters or digits; no pre-loaded list |
+| Phone | Typed, no OTP |
+| Email | Unique: one account per email |
+| Database region | Tokyo (ap-northeast-1) |
 | Data retention | 6 months |
 | Hosting | Vercel, free quest-app.vercel.app address for now (if available); custom domain later |
 
 ## Open questions
 
-- [ ] What format is a Heartfulness ID (length, letters/digits)? Needed for validation. Until answered, accept 4–20 letters/digits.
-- [ ] Should admins pre-load the list of valid Heartfulness IDs, or can anyone sign up with any ID?
-- [ ] Should the phone number be verified by OTP at sign-up (adds SMS cost), or just typed?
+- [x] Heartfulness ID format: 4–20 letters or digits.
+- [x] Pre-loaded ID list: no, anyone can sign up with any ID.
+- [x] Phone OTP: no, the number is just typed.
+- [x] Shared emails: no, one account per email address.
 
 ## Build phases
 

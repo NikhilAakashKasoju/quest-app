@@ -1,0 +1,101 @@
+import "server-only";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
+import { db } from "@/db";
+import { sessions, teamMemberships, teams, users } from "@/db/schema";
+import {
+  SESSION_COOKIE,
+  SESSION_DAYS,
+  sessionCookieOptions,
+} from "./session-cookie";
+import { hashToken, newToken } from "./tokens";
+
+const DAY = 24 * 60 * 60 * 1000;
+const lifetime = (cookie: string) =>
+  (cookie.startsWith("p.") ? SESSION_DAYS : 1) * DAY;
+
+export async function createSession(userId: string, remember: boolean) {
+  const value = `${remember ? "p" : "s"}.${newToken()}`;
+  await db.insert(sessions).values({
+    userId,
+    tokenHash: hashToken(value),
+    userAgent: (await headers()).get("user-agent")?.slice(0, 300),
+    expiresAt: new Date(Date.now() + lifetime(value)),
+  });
+  (await cookies()).set(SESSION_COOKIE, value, sessionCookieOptions(value));
+}
+
+/** Ends this device's session only. */
+export async function endSession() {
+  const jar = await cookies();
+  const value = jar.get(SESSION_COOKIE)?.value;
+  if (value) {
+    await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(value)));
+  }
+  // Set rather than delete: __Host- cookies need Secure on removal too.
+  jar.set(SESSION_COOKIE, "", { ...sessionCookieOptions(""), maxAge: 0 });
+}
+
+export const getCurrentUser = cache(async () => {
+  const value = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!value) return null;
+  // Session and clock reads belong to the request, never to a prerender.
+  await connection();
+  const now = new Date();
+
+  const [row] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      role: users.role,
+      teamRevealedAt: users.teamRevealedAt,
+      lastActiveAt: users.lastActiveAt,
+      team: { slug: teams.slug, name: teams.name, motto: teams.motto },
+      sessionId: sessions.id,
+      lastUsedAt: sessions.lastUsedAt,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .leftJoin(teamMemberships, eq(teamMemberships.userId, users.id))
+    .leftJoin(teams, eq(teams.id, teamMemberships.teamId))
+    .where(
+      and(
+        eq(sessions.tokenHash, hashToken(value)),
+        gt(sessions.expiresAt, now),
+        isNull(users.deactivatedAt),
+      ),
+    );
+  if (!row) return null;
+
+  // Throttled, so ordinary page views stay read-only.
+  if (now.getTime() - row.lastUsedAt.getTime() > DAY / 4) {
+    await db
+      .update(sessions)
+      .set({
+        lastUsedAt: now,
+        expiresAt: new Date(now.getTime() + lifetime(value)),
+      })
+      .where(eq(sessions.id, row.sessionId));
+  }
+  if (
+    !row.lastActiveAt ||
+    now.getTime() - row.lastActiveAt.getTime() > 60_000
+  ) {
+    await db
+      .update(users)
+      .set({ lastActiveAt: now })
+      .where(eq(users.id, row.id));
+  }
+
+  const { id, name, role, teamRevealedAt, team } = row;
+  return { id, name, role, teamRevealedAt, team };
+});
+
+export async function requireUser() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}

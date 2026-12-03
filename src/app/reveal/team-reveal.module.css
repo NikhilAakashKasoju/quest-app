@@ -1,0 +1,119 @@
+/* About 3 seconds: facets light while the hexagon turns, the
+   user's facet lifts out, then its tint fills the screen. */
+.stage {
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+}
+
+.hexagon {
+  grid-area: 1 / 1;
+  width: min(60vw, 280px);
+  overflow: visible;
+  animation:
+    turn 2100ms ease-out both,
+    leave 200ms ease-out 2600ms forwards;
+}
+
+.facet {
+  opacity: 0.12;
+  animation:
+    light 300ms ease-out forwards,
+    dim 400ms ease-out forwards;
+}
+
+.mine {
+  opacity: 0.12;
+  animation:
+    light 300ms ease-out forwards,
+    lift 400ms ease-out forwards;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(0);
+  animation: fill 400ms ease-out 2600ms forwards;
+}
+
+.result {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  visibility: hidden;
+  animation: appear 400ms ease-out 2800ms forwards;
+}
+
+.skip {
+  position: absolute;
+  bottom: 24px;
+}
+
+.stage[data-finished] .hexagon {
+  display: none;
+}
+
+.stage[data-finished] .fill {
+  animation: none;
+  clip-path: none;
+}
+
+.stage[data-finished] .result {
+  animation: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hexagon,
+  .skip {
+    display: none;
+  }
+
+  .fill {
+    animation: none;
+    clip-path: none;
+  }
+
+  .result {
+    animation: none;
+    visibility: visible;
+  }
+}
+
+@keyframes turn {
+  from { transform: rotate(-60deg); }
+}
+
+@keyframes light {
+  to { opacity: 1; }
+}
+
+@keyframes leave {
+  to { opacity: 0; }
+}
+
+@keyframes dim {
+  from { opacity: 1; }
+  to { opacity: 0.12; }
+}
+
+@keyframes lift {
+  to { transform: scale(1.3); }
+}
+
+@keyframes fill {
+  to { clip-path: circle(100%); }
+}
+
+@keyframes appear {
+  from { visibility: visible; opacity: 0; transform: scale(0.96); }
+  to { visibility: visible; opacity: 1; transform: none; }
+}

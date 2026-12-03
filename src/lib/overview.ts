@@ -8,6 +8,7 @@ export async function getOverview() {
     events_today: number;
     checkins_today: number;
     deletion_requests: number;
+    no_team: number;
   }>(sql`
     with today as (
       select date_trunc('day', now() at time zone 'Asia/Kolkata')
@@ -24,7 +25,11 @@ export async function getOverview() {
         join events e on e.id = c.event_id and e.deleted_at is null, today
         where c.created_at >= start) as checkins_today,
       (select count(*)::int from users
-        where deletion_requested_at is not null) as deletion_requests
+        where deletion_requested_at is not null) as deletion_requests,
+      (select count(*)::int from users u
+        where role = 'participant' and deactivated_at is null
+          and not exists (select 1 from team_memberships m
+            where m.user_id = u.id)) as no_team
   `);
   return row;
 }
@@ -62,6 +67,7 @@ export async function getActivity() {
   `);
   return rows.map((r) => ({
     id: `${r.kind}-${r.id}`,
+    kind: r.kind,
     at: new Date(r.at),
     text:
       r.kind === "signup"

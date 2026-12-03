@@ -2,19 +2,28 @@
 
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { FormState } from "@/app/actions/auth";
 import { publishSafety } from "@/app/actions/content";
-import { buttonClass } from "@/components/button-styles";
-import { Message } from "@/components/form";
+import {
+  inputClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/button-styles";
 import type { RichNode } from "@/lib/content";
 
 export function SafetyEditor({ initial }: { initial?: RichNode }) {
   const [state, setState] = useState<FormState>({});
   const [pending, startTransition] = useTransition();
+  const [dirty, setDirty] = useState(false);
+  const [href, setHref] = useState<string>();
   const editor = useEditor({
     immediatelyRender: false,
     content: initial ?? "",
+    onUpdate: () => {
+      setDirty(true);
+      setState({});
+    },
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -36,7 +45,7 @@ export function SafetyEditor({ initial }: { initial?: RichNode }) {
         role: "textbox",
         "aria-multiline": "true",
         class:
-          "min-h-30 rounded-control border border-muted p-2 [&_a]:underline [&_h2]:font-display [&_h2]:text-xl [&_h3]:font-display [&_h3]:text-lg [&_ol]:list-decimal [&_ol]:pl-3 [&_ul]:list-disc [&_ul]:pl-3",
+          "min-h-40 p-3 leading-relaxed outline-offset-[-2px] [&_h2]:mt-2 [&_h3]:mt-2 [&_p]:my-0.5 [&_a]:underline [&_h2]:font-display [&_h2]:text-xl [&_h3]:font-display [&_h3]:text-lg [&_ol]:list-decimal [&_ol]:pl-3 [&_ul]:list-disc [&_ul]:pl-3",
       },
     },
   });
@@ -53,7 +62,14 @@ export function SafetyEditor({ initial }: { initial?: RichNode }) {
     }),
   });
 
-  if (!editor) return <p className="text-muted">Loading the editor…</p>;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  if (!editor) return <p className="p-3 text-muted">Loading the editor…</p>;
 
   function setLink() {
     if (!editor) return;
@@ -65,13 +81,19 @@ export function SafetyEditor({ initial }: { initial?: RichNode }) {
       setState({ message: "Select the text for the link first." });
       return;
     }
-    const href = window.prompt("Link address", "https://")?.trim();
-    if (!href) return;
-    if (!/^(https?:\/\/|mailto:|tel:)/i.test(href)) {
+    setState({});
+    setHref("https://");
+  }
+
+  function addLink() {
+    const address = (href ?? "").trim();
+    if (!/^(https?:\/\/|mailto:|tel:)\S/i.test(address)) {
       setState({ message: "Links start with https://, mailto: or tel:" });
       return;
     }
-    editor.chain().focus().setLink({ href }).run();
+    setState({});
+    setHref(undefined);
+    editor?.chain().focus().setLink({ href: address }).run();
   }
 
   const tools: [label: string, on: boolean | undefined, run: () => void][] = [
@@ -84,43 +106,82 @@ export function SafetyEditor({ initial }: { initial?: RichNode }) {
     ["Link", active?.link, setLink],
   ];
   return (
-    <div className="flex max-w-3xl flex-col gap-1">
-      <div role="toolbar" aria-label="Formatting" className="flex flex-wrap gap-1">
-        {tools.map(([label, on, run]) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={on}
-            onClick={run}
-            className={`min-h-6 cursor-pointer rounded-control border px-1 text-sm ${on ? "border-ink bg-ink text-surface" : "border-muted"}`}
-          >
-            {label}
-          </button>
-        ))}
+    <div className="flex flex-col">
+      <div className="sticky top-7 z-10 border-b border-line bg-surface lg:top-0">
+        <div
+          role="toolbar"
+          aria-label="Formatting"
+          className="flex flex-wrap items-center gap-0.5 p-1"
+        >
+          {tools.map(([label, on, run]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={on}
+              onClick={run}
+              className={`min-h-5.5 cursor-pointer rounded-control px-1 text-sm ${on ? "bg-ink text-surface" : "hover:bg-ink/6"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {href !== undefined && (
+          <div className="flex flex-wrap gap-1 border-t border-line p-1">
+            <div className="min-w-24 flex-1">
+              <input
+                autoFocus
+                value={href}
+                onChange={(event) => setHref(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") addLink();
+                  if (event.key === "Escape") setHref(undefined);
+                }}
+                aria-label="Link address"
+                placeholder="https://, mailto: or tel:"
+                className={inputClass}
+              />
+            </div>
+            <button type="button" className={primaryClass} onClick={addLink}>
+              Add link
+            </button>
+            <button
+              type="button"
+              className={secondaryClass}
+              onClick={() => setHref(undefined)}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
       </div>
       <EditorContent editor={editor} />
-      <Message state={state} />
-      <button
-        type="button"
-        disabled={pending}
-        className={buttonClass}
-        onClick={() =>
-          startTransition(async () => {
-            try {
-              // Through JSON, so only plain data crosses to the server.
-              setState(
-                await publishSafety(
+      <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-1 rounded-b-card border-t border-line bg-surface p-2">
+        <p role="status" className="text-sm text-muted">
+          {state.message ??
+            (dirty ? "You have changes that aren't published." : "No changes.")}
+        </p>
+        <button
+          type="button"
+          disabled={pending || !dirty}
+          className={primaryClass}
+          onClick={() =>
+            startTransition(async () => {
+              try {
+                // Through JSON, so only plain data crosses to the server.
+                const result = await publishSafety(
                   JSON.parse(JSON.stringify(editor.getJSON())),
-                ),
-              );
-            } catch {
-              setState({ message: "Couldn't publish. Please try again." });
-            }
-          })
-        }
-      >
-        {pending ? "Publishing…" : "Publish"}
-      </button>
+                );
+                setState(result);
+                if (result.done) setDirty(false);
+              } catch {
+                setState({ message: "Couldn't publish. Please try again." });
+              }
+            })
+          }
+        >
+          {pending ? "Publishing…" : "Publish"}
+        </button>
+      </div>
     </div>
   );
 }

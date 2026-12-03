@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/ui";
 import { updateEvent } from "@/app/actions/events";
 import { getEvent } from "@/lib/admin-events";
 import { requireAdmin } from "@/lib/session";
@@ -37,7 +38,10 @@ async function EditEvent({ params }: Pick<Props, "params">) {
 export default function EditEventPage({ params }: Props) {
   return (
     <>
-      <h1 className="font-display text-3xl">Edit event</h1>
+      <PageHeader
+        title="Edit event"
+        back={{ href: "/admin/events", label: "Events" }}
+      />
       <Suspense>
         <EditEvent params={params} />
       </Suspense>

@@ -54,3 +54,41 @@
     animation: none;
   }
 }
+
+.admin-table th {
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 3%, var(--base));
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.live-dot {
+  animation: live-dot 2s ease-in-out infinite;
+}
+
+@keyframes live-dot {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}

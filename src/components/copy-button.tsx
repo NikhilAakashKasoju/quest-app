@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { linkClass } from "./button-styles";
+import { Icon } from "./admin/icon";
+import { secondaryClass } from "./button-styles";
 
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
-      className={`${linkClass} text-sm`}
+      className={secondaryClass}
+      aria-label={`Copy ${text}`}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -19,7 +21,8 @@ export function CopyButton({ text }: { text: string }) {
         }
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      <Icon name={copied ? "check" : "copy"} className="size-2" />
+      <span role="status">{copied ? "Copied" : "Copy"}</span>
     </button>
   );
 }

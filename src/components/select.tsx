@@ -1,3 +1,5 @@
+import { inputClass } from "./button-styles";
+
 export function Select({
   label,
   options,
@@ -7,12 +9,9 @@ export function Select({
   options: readonly (readonly [value: string, label: string])[];
 }) {
   return (
-    <label className="flex flex-col gap-0.5 text-sm">
-      {label}
-      <select
-        {...props}
-        className="min-h-6 rounded-control border border-muted bg-surface px-1"
-      >
+    <label className="flex min-w-0 flex-col gap-0.5 text-sm">
+      <span className="text-muted">{label}</span>
+      <select {...props} className={inputClass}>
         {options.map(([value, text]) => (
           <option key={value} value={value}>
             {text}

@@ -9,7 +9,9 @@ export async function listEvents() {
     id: string;
     title: string;
     code: string;
+    venue: string;
     starts_at: string;
+    ends_at: string;
     opens_at: string;
     closes_at: string;
     teams: { slug: string; name: string }[];
@@ -17,7 +19,7 @@ export async function listEvents() {
     size: number;
     rating: number | null;
   }>(sql`
-    select e.id, e.title, e.code, e.starts_at,
+    select e.id, e.title, e.code, e.venue, e.starts_at, e.ends_at,
       e.checkin_opens_at as opens_at, e.checkin_closes_at as closes_at,
       (select json_agg(json_build_object('slug', t.slug, 'name', t.name) order by t.name)
         from event_teams et join teams t on t.id = et.team_id
@@ -36,6 +38,7 @@ export async function listEvents() {
   return rows.map((row) => ({
     ...row,
     startsAt: new Date(row.starts_at),
+    endsAt: new Date(row.ends_at),
     opensAt: new Date(row.opens_at),
     closesAt: new Date(row.closes_at),
   }));
@@ -69,3 +72,9 @@ export function checkinUrl(code: string) {
   if (!base) throw new Error("APP_URL is not set");
   return `${base}/checkin?code=${code}`;
 }
+
+export const METHOD_NAMES = {
+  code: "Code",
+  qr: "QR",
+  manual: "By hand",
+} as const;

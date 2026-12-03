@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addConnectItem } from "@/app/actions/content";
-import { linkClass } from "@/components/button-styles";
+import { primaryClass } from "@/components/button-styles";
 import { Field, Message, useForm } from "@/components/form";
 import { Select } from "@/components/select";
 
@@ -16,8 +16,7 @@ export function ConnectForm() {
   const { state, pending, formProps } = useForm(addConnectItem);
   const [kind, setKind] = useState("instagram");
   return (
-    <form {...formProps} className="flex max-w-md flex-col gap-1">
-      <h3 className="font-semibold">Add an item</h3>
+    <form {...formProps} className="flex flex-col gap-2">
       <Select
         label="Type"
         name="kind"
@@ -37,8 +36,8 @@ export function ConnectForm() {
         <Field key={kind} label={VALUE_LABEL[kind]} name="value" required maxLength={500} error={state.errors?.value} />
       )}
       <Message state={state} />
-      <button type="submit" disabled={pending} className={linkClass}>
-        {pending ? "Adding…" : "Add"}
+      <button type="submit" disabled={pending} className={primaryClass}>
+        {pending ? "Adding…" : "Add to Connect"}
       </button>
     </form>
   );

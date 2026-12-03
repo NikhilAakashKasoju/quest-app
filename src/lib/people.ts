@@ -22,6 +22,10 @@ const filterSchema = z.object({
     .enum(["", "active", "deactivated", "deletion"])
     .catch("")
     .default(""),
+  role: z
+    .enum(["", "participant", "admin", "super_admin"])
+    .catch("")
+    .default(""),
   sort: z
     .enum(["name", "team", "signup", "attended", "active", "role"])
     .catch("name")
@@ -85,6 +89,7 @@ export async function listPeople(
   if (filter.status === "deletion") {
     where.push(sql`u.deletion_requested_at is not null`);
   }
+  if (filter.role) where.push(sql`u.role = ${filter.role}::user_role`);
   if (filter.attendance === "none") where.push(sql`coalesce(c.n, 0) = 0`);
   if (filter.attendance === "some") where.push(sql`coalesce(c.n, 0) > 0`);
 

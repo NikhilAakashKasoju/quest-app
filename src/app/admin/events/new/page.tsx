@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/ui";
 import { createEvent } from "@/app/actions/events";
 import { requireAdmin } from "@/lib/session";
 import { EventForm } from "../event-form";
@@ -13,7 +14,11 @@ async function NewEvent() {
 export default function NewEventPage() {
   return (
     <>
-      <h1 className="font-display text-3xl">New event</h1>
+      <PageHeader
+        title="New event"
+        description="The check-in code and QR are made when you save."
+        back={{ href: "/admin/events", label: "Events" }}
+      />
       <Suspense>
         <NewEvent />
       </Suspense>

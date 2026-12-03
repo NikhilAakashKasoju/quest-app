@@ -1,7 +1,7 @@
 "use client";
 
 import { updateConnectItem } from "@/app/actions/content";
-import { linkClass } from "@/components/button-styles";
+import { primaryClass } from "@/components/button-styles";
 import { Field, Message, useForm } from "@/components/form";
 import type { ConnectItem } from "@/lib/content";
 
@@ -11,7 +11,7 @@ export function ConnectEditForm({ item }: { item: ConnectItem }) {
   );
   const instagram = item.kind === "instagram";
   return (
-    <form {...formProps} className="flex max-w-md flex-col gap-1">
+    <form {...formProps} className="flex max-w-md flex-col gap-2 pt-1">
       <input type="hidden" name="kind" value={item.kind} />
       <Field
         label="Label"
@@ -34,7 +34,7 @@ export function ConnectEditForm({ item }: { item: ConnectItem }) {
         />
       )}
       <Message state={state} />
-      <button type="submit" disabled={pending} className={linkClass}>
+      <button type="submit" disabled={pending} className={`${primaryClass} self-start`}>
         {pending ? "Saving…" : "Save"}
       </button>
     </form>

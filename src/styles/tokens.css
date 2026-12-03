@@ -13,6 +13,7 @@
   --text: #12141C;
   --text-muted: #626366;
   --line: rgb(18 20 28 / 0.14);
+  --backdrop: rgb(18 20 28 / 0.55);
 
   --team-bold: #C8102E;
   --team-bold-tint: #F2DEDD;
@@ -47,6 +48,7 @@
   /* Urgent alerts reuse the crimson, in both modes. */
   --urgent: #C8102E;
   --urgent-on: #FFFFFF;
+  --urgent-text: var(--team-bold-text);
 
   --motion-fast: 200ms;
   --motion-base: 300ms;
@@ -156,8 +158,10 @@
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
   --color-line: var(--line);
+  --color-backdrop: var(--backdrop);
   --color-urgent: var(--urgent);
   --color-urgent-on: var(--urgent-on);
+  --color-urgent-text: var(--urgent-text);
   --color-bold: var(--team-bold);
   --color-bold-tint: var(--team-bold-tint);
   --color-bold-text: var(--team-bold-text);

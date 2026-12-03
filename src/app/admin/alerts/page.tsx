@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { Suspense } from "react";
+import { Badge, Empty, Meter, PageHeader, Panel } from "@/components/admin/ui";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { db } from "@/db";
 import { requireAdmin } from "@/lib/session";
@@ -34,34 +35,52 @@ async function History() {
     order by a.sent_at desc limit 100
   `);
   return (
-    <section className="flex flex-col gap-1">
+    <Panel title="History" note="The latest 100" flush>
       <AutoRefresh seconds={15} />
-      <h2 className="font-display text-xl">History</h2>
-      {rows.length === 0 && <p className="text-muted">No alerts yet.</p>}
-      <ul className="flex flex-col gap-1">
+      {rows.length === 0 && (
+        <Empty icon="alerts" title="No alerts yet">
+          Alerts you send appear here, with how many people have seen them.
+        </Empty>
+      )}
+      <ul className="divide-y divide-line">
         {rows.map((a) => (
-          <li key={a.id} className="border-b border-muted pb-1">
-            <p className="font-semibold">
-              {a.priority === "urgent" && "Urgent: "}
-              {a.title}
-            </p>
-            <p className="break-words whitespace-pre-line">{a.body}</p>
-            <p className="tabular text-sm text-muted">
-              {formatDateTime(new Date(a.sent_at))} · {a.teams ?? "Everyone"} ·
-              seen by {a.seen} of {a.audience} ·{" "}
-              {a.sender ?? "Deleted account"}
-            </p>
+          <li
+            key={a.id}
+            className="grid gap-1 p-2 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-3"
+          >
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-1">
+                {a.priority === "urgent" && <Badge tone="urgent">Urgent</Badge>}
+                <span className="font-medium break-words">{a.title}</span>
+              </p>
+              <p className="text-sm break-words whitespace-pre-line">{a.body}</p>
+              <p className="mt-0.5 text-sm text-muted">
+                {formatDateTime(new Date(a.sent_at))} · {a.teams ?? "Everyone"} ·{" "}
+                {a.sender ?? "Deleted account"}
+              </p>
+            </div>
+            <div className="tabular text-sm">
+              <p>
+                Seen by <strong>{a.seen}</strong> of {a.audience}
+              </p>
+              <div className="mt-0.5">
+                <Meter value={a.seen} total={a.audience} />
+              </div>
+            </div>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
 export default function AlertsAdminPage() {
   return (
     <>
-      <h1 className="font-display text-3xl">Alerts</h1>
+      <PageHeader
+        title="Alerts"
+        description="Shown in the app straight away, and as a notification on phones that allow it."
+      />
       <AlertForm />
       <Suspense>
         <History />

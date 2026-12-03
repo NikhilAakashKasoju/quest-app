@@ -61,7 +61,7 @@ export function Field({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className="min-h-6 w-full rounded-control border border-muted bg-transparent px-1.5 aria-invalid:border-2 aria-invalid:border-ink"
+        className="min-h-6 w-full rounded-control border border-muted bg-transparent px-1.5 file:mr-1 file:cursor-pointer file:underline [&[type=file]]:py-1.5 aria-invalid:border-2 aria-invalid:border-ink"
       />
       {note && (
         <p

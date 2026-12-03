@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageHeader } from "@/components/admin/ui";
 import { linkClass } from "@/components/button-styles";
 import { HexagonLeaderboard } from "@/components/hexagon-leaderboard";
 import { EventCard } from "@/components/event-card";
@@ -53,11 +54,14 @@ async function TeamView({ params }: Pick<Props, "params">) {
   const now = new Date();
   const score = scores.find((s) => s.slug === slug)?.score ?? null;
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 text-center">
-      <p className="text-sm text-muted">
-        Viewing as {team.name}. Personal attendance isn&apos;t shown.
-      </p>
-      <TeamBanner slug={team.slug} name={team.name} score={score} />
+    <>
+      <PageHeader
+        title="Team view"
+        description={`What members of ${team.name} see. Personal attendance isn't shown.`}
+        back={{ href: "/admin/teams", label: "Teams" }}
+      />
+      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 overflow-hidden rounded-card border border-line bg-surface px-2 pb-3 text-center">
+      <TeamBanner slug={team.slug} name={team.name} score={score} className="-mx-2 w-[calc(100%+2rem)]" />
       <HexagonLeaderboard scores={scores} mine={slug} />
       {latest && (
         <section className="w-full">
@@ -95,7 +99,8 @@ async function TeamView({ params }: Pick<Props, "params">) {
           Connect
         </Link>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

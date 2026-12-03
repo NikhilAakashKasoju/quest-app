@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { linkClass } from "@/components/button-styles";
+import { Icon } from "@/components/admin/icon";
+import {
+  Avatar,
+  Badge,
+  Empty,
+  PageHeader,
+  Pager,
+  TableFrame,
+} from "@/components/admin/ui";
+import { secondaryClass } from "@/components/button-styles";
 import { TeamChip } from "@/components/team-chip";
 import {
   displayId,
@@ -10,7 +19,7 @@ import {
   ROLE_NAMES,
 } from "@/lib/people";
 import { requireAdmin } from "@/lib/session";
-import { formatDateTime } from "@/lib/time";
+import { dateParts, formatTime } from "@/lib/time";
 import { BulkTeamForm } from "./bulk-team-form";
 import { FilterForm } from "./filter-form";
 
@@ -18,17 +27,31 @@ export const metadata = { title: "People" };
 
 const PAGE_SIZE = 50;
 
-const COLUMNS: [label: string, sort?: PeopleFilter["sort"]][] = [
+const COLUMNS: [
+  label: string,
+  sort: PeopleFilter["sort"] | null,
+  className?: string,
+][] = [
   ["Name", "name"],
-  ["Team", "team"],
-  ["Phone"],
-  ["Email"],
-  ["ID"],
-  ["Signed up", "signup"],
-  ["Attended", "attended"],
-  ["Last active", "active"],
-  ["Role", "role"],
+  ["Team", "team", "hidden sm:table-cell"],
+  ["Contact", null, "hidden lg:table-cell"],
+  ["Attended", "attended", "text-right"],
+  ["Signed up", "signup", "hidden lg:table-cell"],
+  ["Last active", "active", "hidden md:table-cell"],
+  ["Role", "role", "hidden md:table-cell"],
 ];
+
+function When({ date }: { date: Date }) {
+  const { day, month } = dateParts(date);
+  return (
+    <>
+      <span className="block">
+        {day} {month}
+      </span>
+      <span className="text-muted">{formatTime(date)}</span>
+    </>
+  );
+}
 
 type Props = PageProps<"/admin/people">;
 
@@ -48,35 +71,46 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
     return `${path}?${new URLSearchParams(all)}`;
   };
   return (
-    <>
+    <section className="rounded-card border border-line bg-surface">
       <FilterForm key={JSON.stringify(filter)} filter={filter} />
-      <div className="flex flex-wrap gap-x-2 text-sm">
-        <span className="flex min-h-6 items-center">{total} people</span>
-        {["csv", "xlsx", "pdf"].map((format) => (
-          <a
-            key={format}
-            href={link({ format }, "/admin/exports/users")}
-            className={linkClass}
-          >
-            Export {format.toUpperCase()}
-          </a>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-1 px-2 py-1">
+        <p className="tabular text-sm">
+          <strong>{total}</strong> {total === 1 ? "person" : "people"}
+        </p>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-sm text-muted">Export this list</span>
+          {["csv", "xlsx", "pdf"].map((format) => (
+            <a
+              key={format}
+              href={link({ format }, "/admin/exports/users")}
+              className={secondaryClass}
+            >
+              {format.toUpperCase()}
+            </a>
+          ))}
+        </div>
       </div>
-      <BulkTeamForm>
-        <div
-          role="region"
-          aria-label="People"
-          tabIndex={0}
-          className="overflow-x-auto"
-        >
-          <table className="w-full text-left text-sm">
+      {people.length === 0 ? (
+        <Empty icon="people" title="Nobody matches">
+          Try a different search, or clear the filters.
+        </Empty>
+      ) : (
+        <BulkTeamForm>
+          <TableFrame label="People">
             <thead>
-              <tr className="border-b border-muted">
-                <th scope="col" className="p-1">
-                  <span className="sr-only">Select</span>
+              <tr>
+                <th scope="col" className="w-5">
+                  <label className="-m-1 flex size-5.5 items-center justify-center">
+                    <input
+                      type="checkbox"
+                      data-select-all=""
+                      aria-label="Select everyone on this page"
+                      className="size-2.5 accent-ink"
+                    />
+                  </label>
                 </th>
-                {COLUMNS.map(([label, sort]) => {
-                  const current = sort !== undefined && sort === filter.sort;
+                {COLUMNS.map(([label, sort, className]) => {
+                  const current = sort !== null && sort === filter.sort;
                   const next = current && filter.dir === "asc" ? "desc" : "asc";
                   return (
                     <th
@@ -89,12 +123,20 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
                             : "descending"
                           : undefined
                       }
-                      className="p-1 font-semibold whitespace-nowrap"
+                      className={className}
                     >
                       {sort ? (
-                        <Link href={link({ sort, dir: next })} className={linkClass}>
+                        <Link
+                          href={link({ sort, dir: next })}
+                          className={`inline-flex min-h-5.5 items-center gap-0.5 hover:text-ink ${current ? "text-ink" : ""}`}
+                        >
                           {label}
-                          {current && (filter.dir === "asc" ? " ↑" : " ↓")}
+                          {current && (
+                            <Icon
+                              name={filter.dir === "asc" ? "up" : "down"}
+                              className="size-1.5"
+                            />
+                          )}
                         </Link>
                       ) : (
                         label
@@ -106,74 +148,86 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
             </thead>
             <tbody>
               {people.map((p) => (
-                <tr key={p.id} className="border-b border-muted">
-                  <td className="p-1">
-                    <label className="flex size-6 items-center justify-center">
+                <tr key={p.id} className="has-checked:bg-ink/6">
+                  <td>
+                    <label className="-m-1 flex size-5.5 items-center justify-center">
                       <input
                         type="checkbox"
                         name="userIds"
                         value={p.id}
                         aria-label={`Select ${p.name}`}
-                        className="size-3 accent-ink"
+                        className="size-2.5 accent-ink"
                       />
                     </label>
                   </td>
-                  <td className="p-1">
-                    <Link href={`/admin/people/${p.id}`} className={linkClass}>
-                      {p.name}
+                  <td>
+                    <Link
+                      href={`/admin/people/${p.id}`}
+                      className="group flex min-h-5.5 items-center gap-1"
+                    >
+                      <Avatar name={p.name} team={p.teamSlug} />
+                      <span className="min-w-0">
+                        <span className="block font-medium break-words group-hover:underline">
+                          {p.name}
+                        </span>
+                        <span className="tabular block text-muted">
+                          {displayId(p)}
+                        </span>
+                        <span className="block text-muted sm:hidden">
+                          {p.teamName ?? "No team"}
+                        </span>
+                        {p.deactivatedAt && <Badge>Deactivated</Badge>}
+                        {p.deletionRequestedAt && (
+                          <Badge tone="urgent">Deletion requested</Badge>
+                        )}
+                      </span>
                     </Link>
-                    {p.deactivatedAt && <div className="text-muted">Deactivated</div>}
-                    {p.deletionRequestedAt && (
-                      <div className="text-muted">Deletion requested</div>
-                    )}
                   </td>
-                  <td className="p-1">
+                  <td className="hidden sm:table-cell">
                     {p.teamSlug && p.teamName ? (
                       <TeamChip slug={p.teamSlug} name={p.teamName} />
                     ) : (
-                      "–"
+                      <span className="text-muted">No team</span>
                     )}
                   </td>
-                  <td className="tabular p-1 whitespace-nowrap">{p.phone}</td>
-                  <td className="p-1">{p.email}</td>
-                  <td className="tabular p-1 whitespace-nowrap">{displayId(p)}</td>
-                  <td className="p-1 whitespace-nowrap">{formatDateTime(p.createdAt)}</td>
-                  <td className="tabular p-1">{p.attended}</td>
-                  <td className="p-1 whitespace-nowrap">
-                    {p.lastActiveAt ? formatDateTime(p.lastActiveAt) : "–"}
+                  <td className="hidden lg:table-cell">
+                    <span className="block whitespace-nowrap">{p.email}</span>
+                    <span className="tabular whitespace-nowrap text-muted">
+                      {p.phone}
+                    </span>
                   </td>
-                  <td className="p-1 whitespace-nowrap">{ROLE_NAMES[p.role]}</td>
+                  <td className="tabular text-right">{p.attended}</td>
+                  <td className="hidden whitespace-nowrap lg:table-cell">
+                    <When date={p.createdAt} />
+                  </td>
+                  <td className="hidden whitespace-nowrap md:table-cell">
+                    {p.lastActiveAt ? <When date={p.lastActiveAt} /> : "Never"}
+                  </td>
+                  <td className="hidden whitespace-nowrap md:table-cell">
+                    {p.role === "participant" ? (
+                      ROLE_NAMES[p.role]
+                    ) : (
+                      <Badge tone="strong">{ROLE_NAMES[p.role]}</Badge>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-      </BulkTeamForm>
-      {pages > 1 && (
-        <nav aria-label="Pages" className="flex gap-2">
-          {page > 1 && (
-            <Link href={link({ page: String(page - 1) })} className={linkClass}>
-              Previous
-            </Link>
-          )}
-          <span className="tabular flex min-h-6 items-center">
-            Page {page} of {pages}
-          </span>
-          {page < pages && (
-            <Link href={link({ page: String(page + 1) })} className={linkClass}>
-              Next
-            </Link>
-          )}
-        </nav>
+          </TableFrame>
+        </BulkTeamForm>
       )}
-    </>
+      <Pager page={page} pages={pages} href={(n) => link({ page: String(n) })} />
+    </section>
   );
 }
 
 export default function PeoplePage({ searchParams }: Props) {
   return (
     <>
-      <h1 className="font-display text-3xl">People</h1>
+      <PageHeader
+        title="People"
+        description="Find anyone, see their details and move them between teams."
+      />
       <Suspense>
         <People searchParams={searchParams} />
       </Suspense>

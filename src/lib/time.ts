@@ -31,3 +31,17 @@ const full = new Intl.DateTimeFormat("en-IN", {
 export const formatDateTime = (date: Date, withYear = false) =>
   (withYear ? full : dayTime).format(date);
 export const formatTime = (date: Date) => time.format(date);
+
+const part = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-IN", { timeZone: ZONE, ...options });
+const parts = {
+  day: part({ day: "numeric" }),
+  month: part({ month: "short" }),
+  weekday: part({ weekday: "short" }),
+};
+
+export const dateParts = (date: Date) => ({
+  day: parts.day.format(date),
+  month: parts.month.format(date),
+  weekday: parts.weekday.format(date),
+});

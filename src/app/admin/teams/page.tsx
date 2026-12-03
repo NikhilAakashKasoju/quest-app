@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { joinTeam } from "@/app/actions/people";
+import { joinTeam, leaveTeam } from "@/app/actions/people";
 import { linkClass } from "@/components/button-styles";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Emblem } from "@/components/emblem";
@@ -49,12 +49,28 @@ async function Teams() {
               View as this team
             </Link>
             {admin.team?.slug === team.slug ? (
-              <p className="flex min-h-6 items-center font-semibold">Your team</p>
+              <>
+                <p className="flex min-h-6 items-center font-semibold">
+                  Your team
+                </p>
+                <form action={leaveTeam.bind(null, team.slug)}>
+                  <ConfirmButton
+                    className={linkClass}
+                    question={`Leave ${team.name}? You can join a team again at any time.`}
+                  >
+                    Leave this team
+                  </ConfirmButton>
+                </form>
+              </>
             ) : (
               <form action={joinTeam.bind(null, team.slug)}>
                 <ConfirmButton
                   className={linkClass}
-                  question={`Join ${team.name} as a participant?`}
+                  question={
+                    admin.team
+                      ? `Leave ${admin.team.name} and join ${team.name}?`
+                      : `Join ${team.name} as a participant?`
+                  }
                 >
                   Join this team
                 </ConfirmButton>

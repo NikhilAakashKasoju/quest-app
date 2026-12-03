@@ -103,7 +103,38 @@ export async function joinTeam(slug: string) {
     if (team) await moveToTeam(tx, admin.id, admin.id, team);
   });
   updateTag("scores");
-  revalidatePath("/admin/teams");
+  revalidatePath("/", "layout");
+}
+
+/** Only for admins, and only themselves. Their past check-ins stay. */
+export async function leaveTeam(slug: string) {
+  const admin = await requireAdmin();
+  await db.transaction(async (tx) => {
+    const all = await tx
+      .select({ id: teams.id, slug: teams.slug })
+      .from(teams)
+      .orderBy(teams.id)
+      .for("update");
+    const team = all.find((t) => t.slug === slug);
+    if (!team) return;
+    // Matching the team means an old page can't leave a newer one.
+    const [left] = await tx
+      .delete(teamMemberships)
+      .where(
+        and(
+          eq(teamMemberships.userId, admin.id),
+          eq(teamMemberships.teamId, team.id),
+        ),
+      )
+      .returning({ teamId: teamMemberships.teamId });
+    if (!left) return;
+    await audit(tx, admin.id, "team.change", "user", admin.id, {
+      from: team.slug,
+      to: null,
+    });
+  });
+  updateTag("scores");
+  revalidatePath("/", "layout");
 }
 
 /** Admins manage participants; only a super admin manages admins. */

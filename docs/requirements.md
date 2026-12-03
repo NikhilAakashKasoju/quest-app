@@ -212,7 +212,7 @@ The admin dashboard gives live counts, full control of events, people and conten
 **Teams**
 
 - One card per team: color, emblem, members, score, attendance trend.
-- "View as this team" opens the participant view for that team, so the admin sees exactly what its members see. An admin can also join a team as a participant.
+- "View as this team" opens the participant view for that team, so the admin sees exactly what its members see. An admin can also join any team as a participant, switch, or leave it at any time. They are in one team at a time; past check-ins stay with the team they were made for.
 
 **Content**
 

@@ -52,7 +52,7 @@ export async function getActivity() {
         order by c.created_at desc limit 20)
       union all
       (select l.id::text, l.action, u.name,
-          coalesce(l.details->>'title', p.name || ' to ' || (l.details->>'to')), l.created_at
+          coalesce(l.details->>'title', p.name || ' to ' || coalesce(l.details->>'to', 'no team')), l.created_at
         from audit_log l
         left join users u on u.id = l.actor_id
         left join users p on l.target_type = 'user' and p.id::text = l.target_id

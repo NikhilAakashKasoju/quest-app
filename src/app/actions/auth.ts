@@ -187,6 +187,11 @@ export async function login(
     return busy;
   }
   await setSessionCookie(session);
+  const next = formData.get("next");
+  // Only the check-in link may be returned to, never an arbitrary address.
+  if (typeof next === "string" && /^\/checkin\?code=[A-Z0-9]{6}$/.test(next)) {
+    redirect(next);
+  }
   redirect("/home");
 }
 

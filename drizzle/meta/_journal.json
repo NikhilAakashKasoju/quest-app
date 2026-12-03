@@ -15,6 +15,13 @@
       "when": 1796283959319,
       "tag": "0001_classy_scream",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796292238011,
+      "tag": "0002_snapshot_team_sizes",
+      "breakpoints": true
     }
   ]
 }

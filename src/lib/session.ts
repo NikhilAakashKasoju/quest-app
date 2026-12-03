@@ -112,3 +112,10 @@ export async function requireUser() {
   if (!user) redirect("/login");
   return user;
 }
+
+/** Every admin page and action calls this; the check is never only in the UI. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.role === "participant") redirect("/home");
+  return user;
+}

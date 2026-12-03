@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Lets phones on a private Wi-Fi network use the dev server.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
+  // Room for a 3 MB event cover.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // Server Action arguments include passwords and ID numbers; never log them.
   logging: { serverFunctions: false },
   async headers() {

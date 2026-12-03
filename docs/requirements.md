@@ -356,6 +356,8 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 | Phone | Typed, no OTP |
 | Email | Unique: one account per email |
 | Database region | Tokyo (ap-northeast-1) |
+| Deleted events | Stop counting towards scores; past check-ins stay in exports |
+| Event times | Entered and shown in India time (IST) |
 | Data retention | 6 months |
 | Hosting | Vercel, free quest-app.vercel.app address for now (if available); custom domain later |
 

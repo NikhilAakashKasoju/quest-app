@@ -1,0 +1,26 @@
+/* The facet pulses, then a ring of light travels once around the edge. */
+.pulse {
+  animation: pulse 400ms ease-out both;
+}
+
+.ring {
+  stroke-dasharray: 18 82;
+  opacity: 0;
+  animation: travel 800ms ease-out 400ms;
+}
+
+@keyframes pulse {
+  from { opacity: 0.4; transform: scale(0.92); }
+}
+
+@keyframes travel {
+  from { opacity: 1; stroke-dashoffset: 100; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .ring {
+    animation: none;
+  }
+}

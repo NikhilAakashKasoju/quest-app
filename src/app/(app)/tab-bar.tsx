@@ -11,12 +11,13 @@ const TABS = [
   { href: "/profile", label: "Profile", icon: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM4 21c0-8 16-8 16 0" },
 ];
 
-export function TabBar() {
+export function TabBar({ style }: { style?: React.CSSProperties }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 border-t border-muted bg-surface pb-[env(safe-area-inset-bottom)]"
+      style={style}
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map((tab) => {
@@ -26,7 +27,7 @@ export function TabBar() {
               <Link
                 href={tab.href}
                 aria-current={current ? "page" : undefined}
-                className={`flex min-h-7 flex-col items-center justify-center py-0.5 text-xs ${current ? "font-semibold" : "text-muted"}`}
+                className={`flex min-h-8 flex-col items-center justify-center gap-0.5 text-xs ${current ? "font-semibold text-[var(--c-text)]" : "text-muted"}`}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -34,7 +35,7 @@ export function TabBar() {
                   className="size-3"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={current ? 2 : 1.5}
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >

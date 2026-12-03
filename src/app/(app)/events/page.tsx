@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { EventCard } from "@/components/event-card";
+import { EventPath } from "@/components/event-path";
 import { getParticipantEvents } from "@/lib/participant-events";
 import { requireUser } from "@/lib/session";
+import { teamStyle } from "@/lib/team-style";
 
 export const metadata = { title: "Events" };
 
@@ -15,7 +16,10 @@ async function Events() {
   const current = list.filter(isCurrent);
   const past = list.filter((e) => !isCurrent(e)).reverse();
   return (
-    <>
+    <div
+      className="flex w-full flex-col gap-4"
+      style={teamStyle(user.team?.slug)}
+    >
       {[
         { title: "Upcoming", items: current, empty: "No upcoming events." },
         { title: "Past", items: past, empty: "No past events yet." },
@@ -25,19 +29,17 @@ async function Events() {
           {section.items.length === 0 && (
             <p className="text-muted">{section.empty}</p>
           )}
-          {section.items.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
+          <EventPath events={section.items} />
         </section>
       ))}
-    </>
+    </div>
   );
 }
 
 export default function EventsPage() {
   return (
     <>
-      <h1 className="font-display text-3xl">Events</h1>
+      <h1 className="font-display text-4xl">Events</h1>
       <Suspense>
         <Events />
       </Suspense>

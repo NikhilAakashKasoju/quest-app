@@ -1,6 +1,13 @@
 import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/session";
+import { teamStyle } from "@/lib/team-style";
 import { AlertCenter } from "./alert-center";
 import { TabBar } from "./tab-bar";
+
+async function TeamTabBar() {
+  const user = await getCurrentUser();
+  return <TabBar style={teamStyle(user?.team?.slug)} />;
+}
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -10,7 +17,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Suspense>
-        <TabBar />
+        <TeamTabBar />
       </Suspense>
     </div>
   );

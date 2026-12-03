@@ -377,6 +377,12 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 4. **Admin control:** overview tiles, people table, team changes, admin promotion, view-as-team, content editor (Safety, Connect), alerts with realtime and push, exports.
 5. **Hardening:** load test at 600 users, security review, accessibility pass, audit log review, real-device testing on iPhone and Android.
 
+## Design decisions
+
+- **Resonance:** each facet is ten rings of light and one ring is 10 points. The mockups are in Claude Design ("Quest App design").
+- The reveal's turn (1.5 s) and the check-in light (1.2 s) are longer than 200–400 ms, and some steps overlap. Pending the directors' view.
+- Appearance (System, Light, Dark) can be chosen in Profile and is kept on that device.
+
 ## Acceptance criteria (v1 is done when)
 
 - [ ] 600 test sign-ups leave every team within 1 member of the others.
@@ -386,4 +392,4 @@ The concept is **"Six Facets, One Whole"**: six teams are six faces of one hexag
 - [ ] Password reset works end to end, and no password or full Aadhaar number appears in any log, export or screen.
 - [ ] Users stay signed in after closing and reopening the app for 90 days unless they log out.
 - [ ] Exports open correctly in Excel, Google Sheets and a PDF viewer.
-- [ ] Directors and creative team sign off on the design mockups.
+- [ ] Directors and creative team sign off on the design mockups. (Built from the current mockups; revisit if the team asks for changes.)

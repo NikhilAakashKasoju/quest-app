@@ -26,16 +26,23 @@ type CardEvent = Pick<
   | "ratedAt"
 > & { status: EventStatus };
 
+export type { CardEvent };
+
 export function EventCard({
   event,
   preview = false,
+  bare = false,
 }: {
   event: CardEvent;
   /** Hides actions, for admins viewing as a team */
   preview?: boolean;
+  /** Without its frame, on the Events path */
+  bare?: boolean;
 }) {
   return (
-    <article className="flex w-full flex-col items-center gap-0.5 rounded-card border border-muted p-2">
+    <article
+      className={`flex w-full flex-col items-center gap-0.5 ${bare ? "bg-surface px-2 pb-1" : "rounded-card border border-line p-2"}`}
+    >
       {event.coverUrl && (
         <Image
           src={event.coverUrl}
@@ -46,7 +53,7 @@ export function EventCard({
           className="mb-1 h-20 w-full rounded-control object-cover"
         />
       )}
-      <h3 className="font-display text-xl">{event.title}</h3>
+      <h3 className="font-display text-2xl">{event.title}</h3>
       <p className="text-sm">
         {formatDateTime(event.startsAt)} – {formatTime(event.endsAt)}
       </p>
@@ -59,7 +66,11 @@ export function EventCard({
           {event.description}
         </p>
       )}
-      <p className="text-sm font-semibold">{STATUS[event.status]}</p>
+      <p
+        className={`text-sm font-semibold ${event.status === "missed" ? "text-muted" : "text-[var(--c-text)]"}`}
+      >
+        {STATUS[event.status]}
+      </p>
       {event.status === "open" && !preview && (
         <Link href="/checkin" className={linkClass}>
           Check in

@@ -21,3 +21,39 @@ export function hexagonFacets(outer = 43, inner = 13, gap = 2.5): string[] {
     ].join(" ");
   });
 }
+
+const HEIGHT = Math.sqrt(3) / 2;
+
+/** A whole point-up hexagon centred on (0, 0); `r` reaches its points. */
+export function hexagon(r: number): string {
+  const x = (r * HEIGHT).toFixed(2);
+  return `0,${-r} ${x},${-r / 2} ${x},${r / 2} 0,${r} -${x},${r / 2} -${x},${-r / 2}`;
+}
+
+const BANDS = 10;
+const STEP = 3;
+const BAND = 2.2;
+
+/** Each facet as ten bands, lit from the centre: one band is 10 points. */
+export function scoreBands(scores: number[]) {
+  const bands = Array.from({ length: BANDS }, (_, k) => {
+    const inner = 13 + k * STEP;
+    const base = hexagonFacets(inner + BAND, inner, 2.2);
+    return { k, inner, base };
+  });
+  return scores.map((score, facet) =>
+    bands.map(({ k, inner, base }) => {
+      const part = Math.max(0, Math.min(1, score / BANDS - k));
+      return {
+        base: base[facet],
+        lit:
+          part > 0
+            ? hexagonFacets(inner + BAND * Math.max(part, 0.08), inner, 2.2)[
+                facet
+              ]
+            : null,
+        delay: `${k * 45}ms`,
+      };
+    }),
+  );
+}

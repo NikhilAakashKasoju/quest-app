@@ -1,25 +1,37 @@
-/* The facet pulses, then a ring of light travels once around the edge. */
-.pulse {
-  animation: pulse 400ms ease-out both;
+/* Rings ripple out from the emblem, then a light travels once around. */
+.wave {
+  animation: wave var(--motion-slow) var(--motion-ease) both;
 }
 
 .ring {
-  stroke-dasharray: 18 82;
+  stroke-dasharray: 0.16 0.84;
   opacity: 0;
-  animation: travel 800ms ease-out 400ms;
+  animation: travel 1200ms var(--motion-ease) 800ms;
 }
 
-@keyframes pulse {
-  from { opacity: 0.4; transform: scale(0.92); }
+@keyframes wave {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
 
 @keyframes travel {
-  from { opacity: 1; stroke-dashoffset: 100; }
-  to { opacity: 1; stroke-dashoffset: 0; }
+  from {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse,
+  .wave,
   .ring {
     animation: none;
   }

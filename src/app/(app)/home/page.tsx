@@ -13,6 +13,7 @@ import { attendanceRecord, getParticipantEvents } from "@/lib/participant-events
 import { getTeamScores } from "@/lib/scores";
 import { requireUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
+import { teamStyle } from "@/lib/team-style";
 import type { TeamSlug } from "@/lib/teams";
 
 export const metadata = { title: "Home" };
@@ -37,6 +38,7 @@ async function Home() {
           slug={slug}
           name={user.team?.name ?? ""}
           score={score}
+          className="-mx-2 w-[calc(100%+2rem)]"
         />
       ) : (
         <header>
@@ -58,7 +60,9 @@ async function Home() {
       {next && (
         <section className="flex w-full flex-col gap-1">
           <h2 className="font-display text-xl">Next event</h2>
-          <EventCard event={next} />
+          <div style={teamStyle(slug)}>
+            <EventCard event={next} />
+          </div>
         </section>
       )}
       {latest && (

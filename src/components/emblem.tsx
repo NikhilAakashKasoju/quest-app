@@ -60,3 +60,29 @@ export function Emblem({
     </svg>
   );
 }
+
+/** Just the emblem's lines, in the current color. Decorative. */
+export function EmblemLines({
+  team,
+  className,
+}: {
+  team: TeamSlug;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {PATHS[team].map((d) => (
+        <path key={d} d={d} pathLength={1} />
+      ))}
+    </svg>
+  );
+}

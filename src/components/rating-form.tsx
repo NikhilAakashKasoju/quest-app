@@ -37,7 +37,7 @@ export function RatingForm({
           {[1, 2, 3, 4, 5].map((value) => (
             <label
               key={value}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-4xl has-focus-visible:outline-2"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-control has-focus-visible:outline-2"
             >
               <input
                 type="radio"
@@ -48,7 +48,17 @@ export function RatingForm({
                 className="sr-only"
                 aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
               />
-              <span aria-hidden="true">{value <= stars ? "★" : "☆"}</span>
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="size-5 text-[var(--c-text)]"
+                fill={value <= stars ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              >
+                <path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.200L3 9.500l6.300-.7Z" />
+              </svg>
             </label>
           ))}
         </div>

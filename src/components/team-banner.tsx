@@ -1,29 +1,41 @@
 import { formatScore } from "@/lib/scores";
+import { teamStyle } from "@/lib/team-style";
 import type { TeamSlug } from "@/lib/teams";
-import { Emblem } from "./emblem";
+import { EmblemLines } from "./emblem";
+import { Ripples } from "./ripples";
 
+/** The team's band, pointing down to the hexagon below it. */
 export function TeamBanner({
   slug,
   name,
   score,
+  className = "w-full",
 }: {
   slug: TeamSlug;
   name: string;
   score: number | null;
+  className?: string;
 }) {
   return (
     <header
-      className="flex w-full flex-col items-center rounded-card p-2"
-      style={{
-        background: `var(--team-${slug})`,
-        color: `var(--team-${slug}-on)`,
-      }}
+      className={`relative overflow-hidden bg-[var(--c)] px-2 pt-3 pb-8 text-[var(--c-on)] [clip-path:polygon(0_0,100%_0,100%_82%,50%_100%,0_82%)] ${className}`}
+      style={teamStyle(slug)}
     >
-      <Emblem team={slug} className="size-8" />
-      <h1 className="font-display text-3xl">{name}</h1>
-      <p className="tabular">
-        {score === null ? "No score yet" : `${formatScore(score)} out of 100`}
-      </p>
+      <Ripples
+        from={60}
+        step={32}
+        count={8}
+        viewBox="-195 -110 390 260"
+        className="absolute inset-0 size-full"
+      />
+      <div className="relative flex flex-col items-center">
+        <EmblemLines team={slug} className="size-7" />
+        <h1 className="font-display text-3xl">{name}</h1>
+        <p className="tabular font-display text-5xl">{formatScore(score)}</p>
+        <p className="text-sm">
+          {score === null ? "No score yet" : "out of 100"}
+        </p>
+      </div>
     </header>
   );
 }

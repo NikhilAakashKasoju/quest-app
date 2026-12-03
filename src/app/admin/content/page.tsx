@@ -5,6 +5,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { getConnectItems, getSafety } from "@/lib/content";
 import { requireAdmin } from "@/lib/session";
 import { formatDateTime } from "@/lib/time";
+import { ConnectEditForm } from "./connect-edit-form";
 import { ConnectForm } from "./connect-form";
 import { SafetyEditor } from "./safety-editor";
 
@@ -66,6 +67,12 @@ async function Content() {
                   Remove
                 </ConfirmButton>
               </form>
+              <details className="w-full pb-1">
+                <summary className="flex min-h-6 cursor-pointer items-center underline underline-offset-4">
+                  Edit
+                </summary>
+                <ConnectEditForm item={item} />
+              </details>
             </li>
           ))}
         </ul>

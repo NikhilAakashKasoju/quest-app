@@ -70,13 +70,7 @@ async function editConnect(
 const label = z.string().trim().min(1, "Enter a label.").max(60);
 const url = z.url({ protocol: /^https$/, error: "Enter an https:// link." }).max(500);
 
-export async function addConnectItem(
-  _: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const admin = await requireAdmin();
-  const parsed = z
-    .discriminatedUnion("kind", [
+const itemSchema = z.discriminatedUnion("kind", [
       z.object({
         kind: z.literal("instagram"),
         label,
@@ -97,8 +91,19 @@ export async function addConnectItem(
       }),
       z.object({ kind: z.literal("link"), label, value: url }),
       z.object({ kind: z.literal("qr"), label }),
-    ])
-    .safeParse(Object.fromEntries(formData));
+    ]);
+
+const addressOf = (item: { kind: string; value: string }) =>
+  item.kind === "instagram"
+    ? `https://www.instagram.com/${item.value}/`
+    : item.value;
+
+export async function addConnectItem(
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = itemSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
   const input = parsed.data;
 
@@ -119,10 +124,7 @@ export async function addConnectItem(
       return { errors: { image: "The image couldn't be uploaded." } };
     }
   } else {
-    address =
-      input.kind === "instagram"
-        ? `https://www.instagram.com/${input.value}/`
-        : input.value;
+    address = addressOf(input);
   }
   let full = false;
   await editConnect(admin.id, "content.connect_add", (items) => {
@@ -136,6 +138,33 @@ export async function addConnectItem(
   return full
     ? { message: "There is room for 30 items. Remove one first." }
     : { done: true, message: "Added." };
+}
+
+export async function updateConnectItem(
+  id: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = itemSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  const input = parsed.data;
+  let found = false;
+  await editConnect(admin.id, "content.connect_update", (items) =>
+    items.map((item) => {
+      // A QR image can be renamed; its type and picture stay.
+      if (item.id !== id || item.kind !== input.kind) return item;
+      found = true;
+      return {
+        ...item,
+        label: input.label,
+        ...(input.kind !== "qr" && { url: addressOf(input) }),
+      };
+    }),
+  );
+  return found
+    ? { done: true, message: "Saved." }
+    : { message: "That item was changed or removed. Reload the page." };
 }
 
 export async function removeConnectItem(id: string) {

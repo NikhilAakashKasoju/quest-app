@@ -13,3 +13,44 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Set by teamStyle() on a screen; the ink colors until then. */
+:root {
+  --c: var(--text);
+  --c-tint: var(--line);
+  --c-text: var(--text);
+  --c-on: var(--base);
+}
+
+/* One soft appearance, used everywhere; delays make it travel outward. */
+.light {
+  animation: light var(--motion-slow) var(--motion-ease) both;
+}
+
+.rise {
+  animation: rise var(--motion-slow) var(--motion-ease) both;
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.hex {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .rise {
+    animation: none;
+  }
+}

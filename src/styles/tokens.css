@@ -12,6 +12,7 @@
   --base: #F7F5F0;
   --text: #12141C;
   --text-muted: #626366;
+  --line: rgb(18 20 28 / 0.14);
 
   --team-bold: #C8102E;
   --team-bold-tint: #F2DEDD;
@@ -53,11 +54,13 @@
   --motion-ease: cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* Dark, from the phone's setting or chosen in Profile. Keep both in step. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --base: #12141C;
     --text: #F7F5F0;
     --text-muted: #A7A6A6;
+    --line: rgb(247 245 240 / 0.18);
 
     --team-bold: #DB6175;
     --team-bold-tint: #261C25;
@@ -91,6 +94,51 @@
   }
 }
 
+:root[data-theme="dark"] {
+  --base: #12141C;
+  --text: #F7F5F0;
+  --text-muted: #A7A6A6;
+  --line: rgb(247 245 240 / 0.18);
+
+  --team-bold: #DB6175;
+  --team-bold-tint: #261C25;
+  --team-bold-text: #DB6175;
+  --team-bold-on: #12141C;
+
+  --team-brave: #6284E4;
+  --team-brave-tint: #1A1F30;
+  --team-brave-text: #6284E4;
+  --team-brave-on: #12141C;
+
+  --team-fearless: #D99A00;
+  --team-fearless-tint: #262119;
+  --team-fearless-text: #D99A00;
+  --team-fearless-on: #12141C;
+
+  --team-unbound: #9D71EB;
+  --team-unbound-tint: #201D31;
+  --team-unbound-text: #9D71EB;
+  --team-unbound-on: #12141C;
+
+  --team-trailblazers: #F2561D;
+  --team-trailblazers-tint: #281B1C;
+  --team-trailblazers-text: #F2561D;
+  --team-trailblazers-on: #12141C;
+
+  --team-pathfinders: #0E9F8A;
+  --team-pathfinders-tint: #122227;
+  --team-pathfinders-text: #0E9F8A;
+  --team-pathfinders-on: #12141C;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
@@ -107,6 +155,7 @@
   --color-surface: var(--base);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
+  --color-line: var(--line);
   --color-urgent: var(--urgent);
   --color-urgent-on: var(--urgent-on);
   --color-bold: var(--team-bold);

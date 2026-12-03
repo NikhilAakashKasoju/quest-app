@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { checkIn, type CheckinResult } from "@/app/actions/checkin";
 import { buttonClass, linkClass } from "@/components/button-styles";
-import { Field, Message } from "@/components/form";
+import { Message } from "@/components/form";
 import { RatingForm } from "@/components/rating-form";
 import { parseCheckinCode } from "@/lib/checkin-code";
 import type { TeamSlug } from "@/lib/teams";
 import { CheckinSuccess } from "./checkin-success";
+import { CodeCells } from "./code-cells";
 import { QrScanner } from "./qr-scanner";
 
 export function CheckinForm({ linkedCode }: { linkedCode: string | null }) {
@@ -42,7 +43,9 @@ export function CheckinForm({ linkedCode }: { linkedCode: string | null }) {
           checkins={result.teamCheckins}
           size={result.teamSize}
         />
-        <RatingForm eventId={result.eventId} />
+        <div className="rise w-full [animation-delay:1200ms]">
+          <RatingForm eventId={result.eventId} />
+        </div>
         <Link href="/home" className={linkClass}>
           Skip for now
         </Link>
@@ -69,26 +72,18 @@ export function CheckinForm({ linkedCode }: { linkedCode: string | null }) {
         />
       ) : (
         <form
-          className="flex w-full flex-col gap-2"
+          className="flex w-full flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             const typed = parseCheckinCode(code);
             submit(code, typed !== null && typed === qrCode ? "qr" : "code");
           }}
         >
-          <Field
-            label="Event code"
-            name="code"
-            value={code}
-            onChange={(event) => setCode(event.target.value.toUpperCase())}
-            required
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={12}
-          />
+          <p className="text-muted">Enter the code shown on stage.</p>
+          <CodeCells code={code} onChange={setCode} />
           <Message state={{ message: result?.message }} />
-          <button type="submit" disabled={pending} className={buttonClass}>
+          <button type="submit" disabled={pending || code.length < 6}
+            className={buttonClass}>
             {pending ? "Checking in…" : "Check in"}
           </button>
           <button

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { linkClass } from "@/components/button-styles";
 import { checkinUrl, getEvent } from "@/lib/admin-events";
 import { requireAdmin } from "@/lib/session";
+import { TEAMS } from "@/lib/teams";
 import { FullScreenButton } from "./full-screen-button";
 
 export const metadata = { title: "Check-in code" };
@@ -26,10 +27,26 @@ async function Present({ params }: Pick<Props, "params">) {
       <img
         src={qr}
         alt="Check-in QR code"
-        className="h-[50dvh] max-w-full rounded-card object-contain"
+        className="h-[34dvh] max-w-full rounded-card object-contain"
       />
-      <p className="tabular text-[clamp(3rem,11vw,8rem)] leading-none font-semibold tracking-widest">
-        {event.code}
+      <p className="sr-only">Code {[...event.code].join(" ")}</p>
+      <div aria-hidden="true" className="flex w-full max-w-6xl justify-center gap-[1.5vw]">
+        {[...event.code].map((letter, i) => (
+          <span
+            key={i}
+            className="hex rise grid aspect-[0.866] w-[min(14vw,24dvh)] place-items-center font-display text-[min(8vw,13dvh)]"
+            style={{
+              background: `var(--team-${TEAMS[i].slug})`,
+              color: `var(--team-${TEAMS[i].slug}-on)`,
+              animationDelay: `${i * 120}ms`,
+            }}
+          >
+            {letter}
+          </span>
+        ))}
+      </div>
+      <p className="text-[clamp(1rem,2vw,1.5rem)]">
+        Open Quest App and enter the code
       </p>
       <div className="flex gap-3">
         <FullScreenButton />
